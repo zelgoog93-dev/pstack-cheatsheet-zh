@@ -1,0 +1,4005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="haven">
+  <title>pstack 交互式技能速查指南 · /poteto-mode、22 剧本、36 技能与实战急救台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+      --surface-subtle: #eff2f0;
+      --surface-code: #f0f3f1;
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+      --primary: #3c5a6e;
+      --primary-hover: #2f4859;
+      --on-primary: #ffffff;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --on-error: #ffffff;
+      --data-1: #3c5a6e;
+      --data-2: #5f7c63;
+      --data-3: #a8694a;
+      --data-4: #8a7a68;
+      --data-context: #c3cac6;
+      --positive: #3d6346;
+      --positive-bg: #e3ebe2;
+      --warning: #8c6239;
+      --warning-bg: #f3ede4;
+      --focus: #3c5a6e;
+      --font-headline: 'Noto Sans SC', 'Outfit', sans-serif;
+      --font-body: 'Noto Sans SC', 'Outfit', sans-serif;
+      --font-label: 'Outfit', 'Noto Sans SC', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      --display-size: clamp(1.75rem, 1.35rem + 1.35vw, 2.375rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --caption-size: 0.8125rem;
+      --rounded-sm: 0.25rem;
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline-display strong { font-weight: 600; color: var(--primary); }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-heading strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .label-text {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.01em;
+    }
+
+    .caption-sage {
+      font-size: var(--caption-size);
+      font-weight: 500;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--hairline);
+    }
+    .masthead-intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .sage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    a.sage-pill:hover { background: var(--surface-container-high); color: var(--primary); }
+    .lead-copy {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .philosophy-quote {
+      border-left: 2px solid var(--secondary);
+      padding: var(--space-xs) 0 var(--space-xs) var(--space-md);
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    .philosophy-quote span {
+      display: block;
+      color: var(--secondary);
+      font-size: var(--caption-size);
+      margin-top: var(--space-xs);
+    }
+
+    .masthead-side {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .harness-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .harness-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .segmented-control {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-2xs);
+      gap: var(--space-2xs);
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      border-radius: var(--rounded-sm);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: var(--caption-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .seg-btn:hover { color: var(--on-surface); background: var(--surface-container-high); }
+    .seg-btn[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+    .harness-note {
+      margin: 0;
+      font-size: var(--caption-size);
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+    .harness-note code {
+      font-family: var(--font-mono);
+      background: var(--surface-code);
+      color: var(--primary);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--rounded-sm);
+      font-size: 0.85em;
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: var(--caption-size);
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover { background: var(--surface-container-high); border-color: var(--primary); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.625rem, 1.35rem + 0.8vw, 2rem);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 70ch;
+    }
+    .section-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    .teach-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .teach-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .teach-tab {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-subtle);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .teach-tab:hover { background: var(--surface-container-high); color: var(--on-surface); }
+    .teach-tab[aria-selected="true"] {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .teach-step-num {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .teach-step-title {
+      font-size: var(--caption-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .teach-stage-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+      background: var(--surface-subtle);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .teach-svg-wrap {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      overflow-x: auto;
+    }
+    .teach-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .teach-explain {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .teach-explain p {
+      margin: 0;
+      font-size: var(--caption-size);
+      color: var(--on-surface);
+      line-height: 1.65;
+    }
+
+    .matcher-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .matcher-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--caption-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .text-input, .select-input {
+      min-height: 42px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--primary); }
+
+    .preset-chips, .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .chip-btn {
+      min-height: 34px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-subtle);
+      color: var(--on-surface-variant);
+      font-size: var(--caption-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover { background: var(--surface-container-high); color: var(--on-surface); }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .matcher-result {
+      background: var(--surface-subtle);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .matcher-result-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .matcher-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .playbook-tag {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+    .steps-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: var(--caption-size);
+      color: var(--on-surface);
+      line-height: 1.55;
+    }
+    .deliverable-bar {
+      font-size: var(--caption-size);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+    .deliverable-bar strong { color: var(--secondary); }
+
+    .playbook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .playbook-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .playbook-card:hover { background: var(--surface-subtle); border-color: var(--outline); }
+    .playbook-card.is-highlighted { background: var(--primary-container); border-color: var(--primary); }
+    .playbook-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .playbook-name {
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .playbook-group {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+    .playbook-desc {
+      margin: 0;
+      font-size: var(--caption-size);
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+    .playbook-skills, .link-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .mini-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--surface-code);
+      color: var(--primary);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--rounded-sm);
+      border: 1px solid transparent;
+    }
+    button.link-chip {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: var(--surface-container-low);
+      color: var(--primary);
+      border: var(--hairline-control);
+      padding: 2px 8px;
+      border-radius: var(--rounded-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    button.link-chip:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    button.link-chip.is-principle { color: var(--secondary); }
+    button.link-chip.is-playbook { color: var(--warning); }
+
+    .explorer-toolbar {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .toolbar-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap .text-input {
+      width: 100%;
+      padding-right: 5.5rem;
+    }
+    .clear-btn {
+      position: absolute;
+      right: var(--space-xs);
+      min-height: 34px;
+      padding: 0 var(--space-sm);
+      border: var(--hairline);
+      border-radius: var(--rounded-sm);
+      background: var(--surface-subtle);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .clear-btn:hover { background: var(--surface-container-high); color: var(--on-surface); }
+    .clear-btn[hidden] { display: none; }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .cat-tab {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--surface-subtle);
+      color: var(--on-surface-variant);
+      font-size: var(--caption-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .cat-tab:hover { background: var(--surface-container-high); color: var(--on-surface); }
+    .cat-tab[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .cat-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      opacity: 0.88;
+    }
+
+    .explorer-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(248px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .skill-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .skill-card:hover { background: var(--surface-subtle); border-color: var(--outline); }
+    .skill-card.is-selected { background: var(--primary-container); border-color: var(--primary); }
+    .skill-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .skill-cmd {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      word-break: break-word;
+    }
+    .skill-card.is-selected .skill-cmd { color: var(--on-primary-container); }
+    .skill-cat-pill {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+    .skill-title-zh {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .skill-summary {
+      font-size: var(--caption-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .skill-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .manual-only-badge {
+      color: var(--warning);
+      background: var(--warning-bg);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--rounded-sm);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .auto-word-badge {
+      color: var(--positive);
+      background: var(--positive-bg);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--rounded-sm);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .inspector-panel {
+      position: sticky;
+      top: var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .inspector-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .inspector-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .inspector-cmd-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-code);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .inspector-cmd-text {
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--primary);
+      word-break: break-all;
+    }
+    .inspector-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .inspector-block h4 {
+      margin: 0;
+      font-size: var(--caption-size);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .inspector-block p {
+      margin: 0;
+      font-size: var(--caption-size);
+      color: var(--on-surface);
+      line-height: 1.6;
+    }
+    .example-item {
+      background: var(--surface-subtle);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .example-code {
+      font-family: var(--font-mono);
+      font-size: var(--caption-size);
+      color: var(--on-surface);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .example-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .platform-diff-line {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-subtle);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+    .ext-link {
+      color: var(--primary);
+      font-size: var(--label-size);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .ext-link:hover { text-decoration: underline; }
+    .kicker-row .ext-link, .philosophy-quote .ext-link, .page-footer .ext-link { font-size: inherit; }
+
+    .btn-primary {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      border-radius: var(--rounded);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: var(--caption-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      flex-shrink: 0;
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover { background: var(--surface-container-high); border-color: var(--primary); }
+    .btn-secondary.is-copied {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .empty-state p { margin: 0; color: var(--on-surface-variant); }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--caption-size);
+    }
+    .compare-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      background: var(--surface-subtle);
+    }
+    .compare-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    .compare-table tbody tr:last-child td { border-bottom: 0; }
+    .compare-table tbody tr:hover td { background: var(--surface-subtle); }
+    .compare-table code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--surface-code);
+      color: var(--primary);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--rounded-sm);
+    }
+
+    .install-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .code-copy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-code);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .code-copy-bar code {
+      font-family: var(--font-mono);
+      font-size: var(--caption-size);
+      color: var(--on-surface);
+      word-break: break-all;
+    }
+
+    .rule-preview-pre {
+      margin: 0;
+      padding: var(--space-md);
+      background: var(--surface-code);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .principle-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .principle-card.is-highlighted {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .principle-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .principle-slug {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .principle-group-badge {
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--secondary);
+    }
+    .principle-zh {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .principle-when {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+    .principle-rule {
+      margin: 0;
+      font-size: var(--caption-size);
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+    .steer-box {
+      background: var(--surface-subtle);
+      border: var(--hairline);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .steer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .steer-text {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--on-surface);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .close-calls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .close-call-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .crafter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .page-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: var(--caption-size);
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 980px) {
+      .masthead, .teach-stage-body, .explorer-workspace, .two-col-grid, .matcher-result, .crafter-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid, .teach-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inspector-panel { position: static; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .kpi-grid, .teach-tabs, .toolbar-top, .matcher-controls { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="masthead">
+      <div class="masthead-intro">
+        <div class="kicker-row">
+          <a class="sage-pill" href="https://github.com/cursor/plugins/tree/main/pstack" target="_blank" rel="noopener noreferrer">cursor/plugins · pstack ↗</a>
+          <span class="label-text">作者 <a class="ext-link" href="https://github.com/poteto" target="_blank" rel="noopener noreferrer">poteto (Lauren Tan)</a> · <a class="ext-link" href="https://x.com/poteto" target="_blank" rel="noopener noreferrer">X @poteto</a> · Meta / Netflix / Cursor · React Compiler 核心成员</span>
+        </div>
+        <h1 class="headline-display">
+          面向严谨工程的 <strong>pstack</strong> 交互式技能速查指南
+        </h1>
+        <p class="lead-copy">
+          将 AI 编码代理从追求代码行数的生成器转化为遵守实证纪律的工程团队。本页直接对齐官方 <span class="mono">SKILL.md</span> 与 <span class="mono">playbooks/*.md</span> 源码，覆盖 <span class="mono">/poteto-mode</span> 的 22 个内置剧本真实步骤、36 个独立 Skill 的触发边界、9 大模型角色映射、24 条工程原则的一句话纠偏指令与 <span class="mono">/poteto-help</span> 急救锦囊。
+        </p>
+        <blockquote class="philosophy-quote">
+          「欲速则先深（If you want to go fast, go deep first）。目标不是写出更多代码行数，而是写出更少、更易读且经真实运行验证的代码，在此基础上放心并行。」
+          <span>出自 poteto，<a class="ext-link" href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">pstack 设计自述 ↗</a></span>
+        </blockquote>
+      </div>
+
+      <div class="masthead-side">
+        <div class="harness-card" aria-label="全局命令格式切换">
+          <div class="harness-header">
+            <span class="subhead">全局运行环境切换</span>
+            <div class="segmented-control" role="group" aria-label="选择运行环境">
+              <button type="button" class="seg-btn" id="btn-harness-cursor" aria-pressed="true" onclick="setHarness('cursor')">Cursor</button>
+              <button type="button" class="seg-btn" id="btn-harness-claude" aria-pressed="false" onclick="setHarness('claude')">Claude Code</button>
+            </div>
+          </div>
+          <p class="harness-note" id="harness-summary-text"></p>
+        </div>
+
+        <nav class="jump-nav" aria-label="页面快速导航">
+          <a class="jump-link" href="#section-poteto-mode">01 主模式与 22 剧本</a>
+          <a class="jump-link" href="#section-skills">02 36 项 Skill 速查</a>
+          <a class="jump-link" href="#section-platform">03 双端差异与模型预算</a>
+          <a class="jump-link" href="#section-principles">04 24 原则与一句话纠偏</a>
+          <a class="jump-link" href="#section-help">05 易混辨析与提示词组装</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="pstack 核心能力概览">
+      <div class="kpi-card">
+        <span class="label-text">主模式自动匹配剧本</span>
+        <span class="kpi-value" id="kpi-playbooks">22</span>
+        <p class="caption-sage">原样复制剧本步骤至 Todo，覆盖诊断、构建与无人值守合栈</p>
+      </div>
+      <div class="kpi-card">
+        <span class="label-text">独立可调用 Skill</span>
+        <span class="kpi-value" id="kpi-skills">36</span>
+        <p class="caption-sage">1 项支持自然语言自动加载，4 项仅显式直调，31 项可路由可直调</p>
+      </div>
+      <div class="kpi-card">
+        <span class="label-text">内联工程原则</span>
+        <span class="kpi-value" id="kpi-principles">24</span>
+        <p class="caption-sage">随时在对话中直接点名原则名称即可一行指令纠偏</p>
+      </div>
+      <div class="kpi-card">
+        <span class="label-text">可配置模型角色与专用子代理</span>
+        <span class="kpi-value">9 + 2</span>
+        <p class="caption-sage">9 类模型分工预算档位 + poteto-agent 与 comment-sicko</p>
+      </div>
+    </section>
+
+    <section id="section-poteto-mode" class="section-block">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-heading">01 核心入口 <strong id="heading-poteto-cmd">/poteto-mode</strong> 渐进式机制与 22 个内置剧本</h2>
+          <p class="section-desc">
+            处理任何需要严谨验证的任务时，只需在句首附上 <span class="mono">/poteto-mode</span>，用平实语言交代「目标」与「如何判定完成」。下方按照 <span class="mono">/teach</span> 技能的渐进图解法，分四步拆解一次任务从接单到交付的完整装配过程。
+          </p>
+        </div>
+        <button type="button" class="btn-secondary" id="copy-poteto-entry" onclick="copyDynamicCmd('poteto-mode', this)">复制主入口指令</button>
+      </div>
+
+      <div class="teach-box" aria-label="poteto-mode 渐进式运行机制图解">
+        <div class="teach-tabs" role="tablist" id="teach-tabs"></div>
+        <div class="teach-stage-body">
+          <div class="teach-svg-wrap" id="teach-svg-container"></div>
+          <div class="teach-explain" id="teach-explain-container"></div>
+        </div>
+      </div>
+
+      <div class="matcher-box">
+        <div class="matcher-controls">
+          <div class="field-group">
+            <label class="field-label" for="playbook-query-input">场景意图匹配试算（支持无空格中文自然句、英文提示词或触发短语）</label>
+            <input type="text" id="playbook-query-input" class="text-input" placeholder="例如：优化大列表加载、通宵自动合入、视觉像素对齐、滚动每 750ms 漂移、接手上一个会话重构…" oninput="matchPlaybookFromInput(this.value)">
+          </div>
+          <button type="button" class="btn-secondary" onclick="clearPlaybookQuery()">重置试算</button>
+        </div>
+
+        <div class="preset-chips" aria-label="典型任务示例快速填充">
+          <span class="label-text">快速试算：</span>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('滚动每 750ms 漂移 复现并修复', 'bug fix')">滚动漂移 Bug</button>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('优化大列表加载 cpu trace', 'perf')">大列表性能剖析</button>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('空闲CPU飙高和内存泄漏插桩', 'runtime forensics')">活体进程取证</button>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('通宵自动合入整条绿灯PR栈', 'shipping')">通宵自动合栈</button>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('check on pr 123', 'babysit')">PR 巡检托管</button>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('视觉像素对齐第二张截图', 'visual parity')">像素级 UI 对齐</button>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('盲测对比新旧skill效果', 'eval')">Skill 盲测评估</button>
+          <button type="button" class="chip-btn" onclick="applyPlaybookPreset('清理已合并的分支和模拟器', 'worktree cleanup')">安全清理磁盘</button>
+        </div>
+
+        <div class="matcher-result" id="playbook-matcher-result" aria-live="polite">
+          <div class="matcher-result-info">
+            <div class="matcher-badge-row">
+              <span class="label-text">当前剧本</span>
+              <span class="playbook-tag" id="matched-pb-name"></span>
+              <a class="ext-link mono" id="matched-pb-file" target="_blank" rel="noopener noreferrer"></a>
+              <span class="label-text" id="matched-pb-runnerup"></span>
+            </div>
+            <p class="subhead" id="matched-pb-zh"></p>
+            <p class="playbook-desc" id="matched-pb-desc"></p>
+            <div class="inspector-block">
+              <h4>剧本锁定 Todo 的真实标准步骤</h4>
+              <ol class="steps-list" id="matched-pb-steps"></ol>
+            </div>
+            <div class="deliverable-bar" id="matched-pb-deliverable"></div>
+            <div class="inspector-block">
+              <h4>点击联动跳转关联 Skill、子剧本或工程原则</h4>
+              <div class="link-chip-row" id="matched-pb-skills"></div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="example-item">
+              <span class="label-text">可直接复制的触发提示词</span>
+              <p class="example-code" id="matched-pb-prompt"></p>
+              <div class="example-foot">
+                <span class="label-text" id="matched-pb-harness-tag"></span>
+                <button type="button" class="btn-secondary" onclick="copyMatchedPlaybookPrompt(this)">复制剧本提示词</button>
+              </div>
+            </div>
+            <div class="example-item" id="matched-pb-phrases-box">
+              <span class="label-text">显式点名该剧本的短语信号（来自 poteto-help）</span>
+              <p class="example-code" id="matched-pb-phrases"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="按剧本领域筛选" id="playbook-filter-bar"></div>
+      <div class="playbook-grid" id="playbook-grid"></div>
+    </section>
+
+    <section id="section-skills" class="section-block">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-heading">02 36 个独立 Skill · <strong>六大研发场景与真实触发边界</strong></h2>
+          <p class="section-desc">
+            pstack 中 35 个技能在 Frontmatter 设置了 <span class="mono">disable-model-invocation: true</span>，平时绝不会在闲聊中乱触发；唯有 <span class="mono">/setup-pstack</span> 支持从你的自然语言提问自动加载。而在显式技能里，又有 4 个前置辅助技能连 <span class="mono">/poteto-mode</span> 都不会代调，必须由你手动输入斜杠命令运行。按键盘 <span class="mono">/</span> 可随时跳到搜索框。
+          </p>
+        </div>
+        <span class="sage-pill" id="skill-match-counter"></span>
+      </div>
+
+      <div class="explorer-toolbar">
+        <div class="toolbar-top">
+          <div class="field-group">
+            <label class="field-label" for="skill-search-input">关键词检索（支持指令名、中文标题、适用时机、TLA+、TSV、N+1、盲测等）</label>
+            <div class="search-wrap">
+              <input type="text" id="skill-search-input" class="text-input" placeholder="按 / 快速聚焦搜索，如：interrogate、TLA+、TSV、注释、盲测、上下文…" oninput="onSkillSearchInput(this.value)">
+              <button type="button" class="clear-btn" id="skill-search-clear" hidden onclick="clearSkillSearch()">清空</button>
+            </div>
+          </div>
+          <div class="filter-row" id="trigger-mode-filters" role="group" aria-label="按触发机制过滤"></div>
+        </div>
+
+        <div class="category-tabs" role="tablist" aria-label="按六大研发场景筛选技能" id="skill-category-tabs"></div>
+      </div>
+
+      <div class="explorer-workspace">
+        <div class="skill-grid" id="skill-grid" aria-live="polite"></div>
+
+        <aside class="inspector-panel" id="skill-inspector" aria-label="技能详情与指令示例">
+          <div class="inspector-head">
+            <div class="inspector-meta-row">
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); align-items:center;">
+                <span class="skill-cat-pill" id="insp-category"></span>
+                <span class="label-text" id="insp-trigger"></span>
+              </div>
+              <a class="ext-link mono" id="insp-github-link" target="_blank" rel="noopener noreferrer">查看 SKILL.md 源码 ↗</a>
+            </div>
+            <h3 class="section-heading" id="insp-title"></h3>
+            <div class="inspector-cmd-box">
+              <span class="inspector-cmd-text" id="insp-cmd"></span>
+              <button type="button" class="btn-secondary" id="insp-copy-cmd-btn" onclick="copyInspectorCmd(this)">复制指令</button>
+            </div>
+            <div class="platform-diff-line" id="insp-platform-diff"></div>
+          </div>
+
+          <div class="inspector-block">
+            <h4>适用时机</h4>
+            <p id="insp-when"></p>
+          </div>
+
+          <div class="inspector-block">
+            <h4>核心机制与真实约束</h4>
+            <p id="insp-detail"></p>
+          </div>
+
+          <div class="inspector-block">
+            <h4>关联生态与反向索引剧本</h4>
+            <p id="insp-relations"></p>
+            <div class="link-chip-row" id="insp-used-by" style="margin-top: 4px;"></div>
+          </div>
+
+          <div class="inspector-block">
+            <h4>可直接复制的实操指令</h4>
+            <div id="insp-examples"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="section-platform" class="section-block">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-heading">03 <strong>Cursor 与 Claude Code</strong> 适配器对照及 <span class="mono" id="setup-cmd-inline">/setup-pstack</span> 模型预算模拟器</h2>
+          <p class="section-desc">
+            根据官方 <span class="mono">docs/harness/claude-code.md</span> 与 <span class="mono">skills/setup-pstack/SKILL.md</span> 整理双端运行时映射关系。右侧可实时切换三档推理预算（<span class="mono">large / medium / small</span>），预览并复制生成的 9 角色模型规则文件。
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>Cursor（原生主环境）</th>
+              <th>Claude Code（官方适配器映射）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>安装与更新</strong></td>
+              <td>聊天框执行 <code>/add-plugin pstack</code>，随 Cursor 插件机制更新</td>
+              <td>执行 <code>/plugin marketplace add cursor/plugins</code> 与 <code>/plugin install pstack@cursor-plugins</code>；第三方市场默认关闭自动更新，可在 <code>/plugin</code> 开启或运行 <code>claude plugin update pstack@cursor-plugins</code></td>
+            </tr>
+            <tr>
+              <td><strong>命令与子代理名称</strong></td>
+              <td>无前缀命令（<code>/poteto-mode</code>），<code>Task</code> 工具派发 <code>poteto-agent</code> 与 <code>comment-sicko</code></td>
+              <td>加命名空间前缀（<code>/pstack:poteto-mode</code>），<code>Agent</code> 工具派发 <code>pstack:poteto-agent</code> 与 <code>pstack:comment-sicko</code>；跨技能路由直接 <code>Read</code> 本地 <code>SKILL.md</code></td>
+            </tr>
+            <tr>
+              <td><strong>模型配置与别名映射</strong></td>
+              <td>写入带 YAML 头部的 <code>~/.cursor/rules/pstack-models.mdc</code>；Opus 5.5 固定使用 <code>-fast</code> 后缀</td>
+              <td>写入无 YAML 头部的 <code>~/.claude/rules/pstack-models.md</code>；映射为 <code>opus xhigh</code>、<code>fable high</code> 等，非 Claude 模型（如 <code>gemini-*</code>）自动降级为会话模型（<code>inherit-parent</code>）</td>
+            </tr>
+            <tr>
+              <td><strong>常驻模式与云端隔离</strong></td>
+              <td>选中技能按 <code>Option+Enter</code>（Mac）或 <code>Alt+Enter</code>（Win）开启 Custom Mode，支持 <code>/loop</code> 与云端独立机器（<code>environment: "cloud"</code>）</td>
+              <td>单次命令触发；<code>environment: "cloud"</code> 自动映射为本地独立工作树（<code>isolation: "worktree"</code>），子代理默认后台运行</td>
+            </tr>
+            <tr>
+              <td><strong>Cursor 专属能力降级</strong></td>
+              <td>支持 Cursor Automations（含自动分诊 Slack 缺陷的 <code>benny</code> 套件）、Bugbot 触发及内置 <code>/create-skill</code></td>
+              <td>遇到专属步骤不报错中断，仅输出一行 <code>Skipped in Claude Code: &lt;step&gt;. &lt;reason&gt;.</code> 后继续执行；GitHub PR 上已有的 Bugbot 评论仍按普通 Review 线程分诊</td>
+            </tr>
+            <tr>
+              <td><strong>配套插件与外部依赖</strong></td>
+              <td colspan="2">提交前去冗余的 <code>/deslop</code>、终端交互控制 <code>control-cli</code> 与界面交互控制 <code>control-ui</code> 均随 <code>cursor-team-kit</code> 插件分发，建议与 pstack 一并安装。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="panel" style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div>
+            <h3 class="subhead">安装命令与两大专用 Subagent 纪律</h3>
+            <p class="caption-sage">一键复制双端安装指令与仓库同步脚本</p>
+          </div>
+          <div class="install-row">
+            <div class="code-copy-bar">
+              <code>/add-plugin pstack</code>
+              <button type="button" class="btn-secondary" onclick="copyRawText('/add-plugin pstack', this)">复制 Cursor 安装</button>
+            </div>
+            <div class="code-copy-bar">
+              <code>/plugin marketplace add cursor/plugins</code>
+              <button type="button" class="btn-secondary" onclick="copyRawText('/plugin marketplace add cursor/plugins', this)">复制 Claude 市场</button>
+            </div>
+            <div class="code-copy-bar">
+              <code>/plugin install pstack@cursor-plugins</code>
+              <button type="button" class="btn-secondary" onclick="copyRawText('/plugin install pstack@cursor-plugins', this)">复制 Claude 安装</button>
+            </div>
+            <div class="code-copy-bar">
+              <code>node scripts/generate-pstack-harness-trees.mjs</code>
+              <button type="button" class="btn-secondary" onclick="copyRawText('node scripts/generate-pstack-harness-trees.mjs', this)">复制双端构建同步</button>
+            </div>
+          </div>
+          <div class="inspector-block" style="padding-top:var(--space-xs); border-top:var(--hairline);">
+            <h4>两大内置 Subagent 职责边界</h4>
+            <p><strong>poteto-agent</strong>：剧本步骤内部派发委派子代理的标准包装器。开工前强制先读 <span class="mono">worker.md</span> 与完整的 <span class="mono">poteto-mode/SKILL.md</span> 24 条原则索引。禁止把主剧本本身交给它跑，也禁止用 <span class="mono">generalPurpose</span> 顶替（除非该角色设为 <span class="mono">auto / inherit-parent</span>）。</p>
+            <p style="margin-top:6px;"><strong>comment-sicko</strong>：只读的独立注释审查子代理，由 <span class="mono">/no-comments</span> 唤起，专门从未参与写代码的第三方视角挑出过期注释、冗余解释与未落地的口头约束。</p>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="harness-header">
+            <div>
+              <h3 class="subhead">9 大角色推理预算实时模拟器</h3>
+              <p class="caption-sage" id="rule-file-target-label"></p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="选择推理预算档位">
+              <button type="button" class="seg-btn" id="btn-budget-large" aria-pressed="true" onclick="setBudget('large')">large (xhigh)</button>
+              <button type="button" class="seg-btn" id="btn-budget-medium" aria-pressed="false" onclick="setBudget('medium')">medium (high)</button>
+              <button type="button" class="seg-btn" id="btn-budget-small" aria-pressed="false" onclick="setBudget('small')">small (medium)</button>
+            </div>
+          </div>
+          <p class="harness-note">
+            阶梯移位规则（<span class="mono">xhigh &gt; high &gt; medium &gt; low</span>）：任何角色均不超过 <span class="mono">xhigh</span>；设为 <span class="mono">auto</span> 或 <span class="mono">inherit-parent</span> 可直接复用当前聊天模型以节省多代理开销；Fable 5.2 在评审团之外仅在点名或同一简报两次 Opus 5.5 失败后启用。
+          </p>
+          <pre class="rule-preview-pre" id="model-rule-preview"></pre>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+            <span class="label-text">注：规则文件在新建会话时生效；重跑 setup-pstack 会保留你的自定义项。</span>
+            <button type="button" class="btn-secondary" onclick="copyModelRulePreview(this)">复制完整规则文件</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="section-principles" class="section-block">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-heading">04 <strong>24 条工程原则</strong> 与运行中「一句话点名纠偏」</h2>
+          <p class="section-desc">
+            官方文档（<span class="mono">docs/guide/08-principles.md</span>）指出：用户平时不需要用斜杠调用原则，而是在发现 Agent 走偏时直接点出原则名字即可四两拨千斤。Agent 已在任务开头读过全部索引，被点名后必须在回复中交代该原则具体改变了哪项决策。
+          </p>
+        </div>
+        <span class="sage-pill" id="principle-counter"></span>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="按原则分组筛选" id="principle-filter-bar"></div>
+      <div class="principles-grid" id="principles-grid"></div>
+    </section>
+
+    <section id="section-help" class="section-block">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-heading">05 <strong id="heading-help-cmd">/poteto-help</strong> 实战锦囊 · 易混技能辨析、好提示词组装器与跑偏急救台</h2>
+          <p class="section-desc">
+            提炼自 <span class="mono">skills/poteto-help/SKILL.md</span>、<span class="mono">references/prompting.md</span> 与 <span class="mono">docs/guide/10-recipes-and-pitfalls.md</span>。帮你避开「手动排技能顺序」「拿编译通过当验收」「多代理共用同一工作树」等高频误区。
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="subhead" style="margin-bottom: var(--space-sm);">六组高频易混技能与剧本精准辨析（Close Calls）</h3>
+        <div class="close-calls-grid" id="close-calls-grid"></div>
+      </div>
+
+      <div class="panel crafter-grid" aria-label="好提示词交互组装器">
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div>
+            <h3 class="subhead">好提示词交互组装器（Prompt Crafter）</h3>
+            <p class="caption-sage">好提示词只需写清「目标 + 可判定成败的验收条件 + 真实约束」，切忌手列一串技能顺序或提前喂入未经证实的原因猜测。</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="craft-entry">1. 选择入口技能</label>
+            <select id="craft-entry" class="select-input" onchange="renderPromptCrafter()">
+              <option value="poteto-mode">主入口：严谨工程执行（poteto-mode）</option>
+              <option value="sharpen">先不执行，把这段提示词打磨得更深（sharpen）</option>
+              <option value="in-your-own-words">开工前先用大白话复述对齐目标（in-your-own-words）</option>
+              <option value="interrogate">多模型对抗审查当前分支，只留实证缺陷（interrogate）</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="craft-goal">2. 你的目标或观测到的症状（不填未证实的根因猜测）</label>
+            <input type="text" id="craft-goal" class="text-input" value="导出任务在重试中途插入重复行" oninput="renderPromptCrafter()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="craft-check">3. 可明确判定通过/失败的验收标准与实证证据</label>
+            <input type="text" id="craft-check" class="text-input" value="并发重试复现脚本输出 0 重复记录，并贴出修复前失败与修复后通过的真实终端输出" oninput="renderPromptCrafter()">
+          </div>
+          <div class="field-group">
+            <span class="field-label">4. 勾选改变 Agent 行为的关键约束（按需组合）</span>
+            <div class="checkbox-grid" id="craft-constraints"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="example-item">
+            <span class="label-text">生成的标准 pstack 提示词（自动适配当前运行环境）</span>
+            <p class="example-code" id="craft-output" style="min-height: 96px;"></p>
+            <div class="example-foot">
+              <span class="label-text" id="craft-harness-label"></span>
+              <button type="button" class="btn-primary" onclick="copyCraftedPrompt(this)">一键复制提示词</button>
+            </div>
+          </div>
+          <div class="panel" style="padding:var(--space-md); background:var(--surface-subtle);">
+            <h4 style="margin:0 0 6px; font-size:var(--caption-size); color:var(--secondary);">pstack 提示词「三放三不放」铁律</h4>
+            <ul class="steps-list">
+              <li><strong>要放：</strong>客观症状/目标、能跑出 Pass 或 Fail 的验收条件、真实证据要求（截图/录像/前后指标/存储值）。</li>
+              <li><strong>不放：</strong>不要手写 <code>先 /architect 再 /arena 再 /interrogate</code>（会打乱剧本原有严谨工序）；不要把你的主观根因猜测写在首句（会把搜索视野带偏）；不要写 <code>make it better</code> 或纯时长给 <code>/loop</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="subhead" style="margin-bottom: var(--space-sm);">运行跑偏与常见踩坑急救速查表（Fix a Run That Went Wrong）</h3>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 26%;">跑偏症状 / 典型误区</th>
+                <th style="width: 34%;">背后原因</th>
+                <th>立即可用的修复动作或纠偏指令</th>
+              </tr>
+            </thead>
+            <tbody id="clinic-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>第三方中文交互式速查指南（非官方页面） · 数据与步骤严格校验自 <a class="ext-link" href="https://github.com/cursor/plugins/tree/main/pstack" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a> 官方源码 · Copyright (c) 2026 Lauren Tan (poteto)（<a class="ext-link" href="https://github.com/cursor/plugins/blob/main/pstack/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>）。</span>
+      <span>快捷键：按 <span class="mono">/</span> 直达技能搜索 · 点击右上角可在 Cursor 与 Claude Code 命令体系间全局切换。</span>
+    </footer>
+  </main>
+  <script>
+
+    const PLAYBOOKS = [
+      {
+        id: 'investigation',
+        name: 'investigation',
+        file: 'playbooks/investigation.md',
+        group: 'diag',
+        groupLabel: '诊断与取证',
+        zhTitle: '只读深度调研与求证',
+        desc: '面向只读求证问题：某套子系统如何运作、当初为何如此设计，或针对「我们确定吗」给出带真实判断的实证回答。不产生代码提交或 PR。',
+        phrases: 'how does X work / why was Y built this way / are we sure (don\'t change code yet)',
+        steps: [
+          '沿真实源码追踪目标链路；涉及历史设计动机时自动路由至 why 技能查阅提交与 PR 档案。',
+          '吞吐检查点固定收敛为单行：throughput checkpoint: n/a, read-only investigation。',
+          '输出结构化报告（Overview / Key Concepts / How It Works / Where Things Live / Gotchas），若为方案选型则附权衡对比表。',
+          '通过 unslop 技能清洗回复措辞；若调研结论指向后续改代码，先交还用户再重路由至 Bug fix 或 Feature。'
+        ],
+        deliverable: '交付契约：带证据引用的只读解析或选型判断；若前提有误须坦诚反驳（No is an acceptable answer）。',
+        links: [
+          { kind: 'skill', id: 'why' },
+          { kind: 'skill', id: 'how' },
+          { kind: 'skill', id: 'unslop' }
+        ],
+        keywords: 'investigation 只读 调研 为什么 怎么工作 原理 架构求证 how why are we sure read-only',
+        prompt: 'how does our job cancellation queue work, and why was it designed with polling instead of webhooks? don\'t change any code.'
+      },
+      {
+        id: 'bug fix',
+        name: 'bug fix',
+        file: 'playbooks/bug-fix.md',
+        group: 'diag',
+        groupLabel: '诊断与取证',
+        zhTitle: '科学二分排障与实证修复',
+        desc: '拒绝「也许管用」的防御补丁：必须在真实交互面先复现，通过二分法与插桩锁定根因，并让失败复现提交先于修复提交落入 Git 历史。',
+        phrases: '<symptom>. repro first, then fix and verify.',
+        steps: [
+          '通过匹配的控制技能在真实表面亲自复现缺陷；若无法直接触发则收紧条件或插桩合成触发器。',
+          '结合源码追踪与 why 回归历史建立假设集，二分排除并读取运行时日志验证唯一存活根因（顽固问题可配 /loop）。',
+          '规划最小根因修复（跨函数边界先调 architect），委派给 bug-fix 角色子代理执行；被证据推翻的试探改动立即全额回滚。',
+          '在同一真实表面复验原复现用例转绿；单测仅证明分支逻辑，不能替代真实表面复验。',
+          '若有廉价本地测试路径则按 tdd 技能让失败测试 Commit 排在修复 Commit 之前，最后调用 Opening a PR。'
+        ],
+        deliverable: '交付契约：损坏现象、根因机制、最小修复方案，并原样贴出修复前失败与修复后通过的真实复现输出。',
+        links: [
+          { kind: 'skill', id: 'why' },
+          { kind: 'skill', id: 'architect' },
+          { kind: 'skill', id: 'tdd' },
+          { kind: 'principle', id: 'fix-root-causes' },
+          { kind: 'principle', id: 'sequence-verifiable-units' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'bug fix 缺陷 报错 漂移 滚动 复现 根因 修复 750ms scroll drift repro regression',
+        prompt: 'this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro first, then fix and verify.'
+      },
+      {
+        id: 'perf',
+        name: 'perf',
+        file: 'playbooks/perf-issue.md',
+        group: 'diag',
+        groupLabel: '诊断与取证',
+        zhTitle: '单点性能剖析与七步优化',
+        desc: '严禁不测量只看代码猜瓶颈：先采基线 Trace 并经 benchmark-checklist 核验，按成本从低到高依次套用七条性能法则。',
+        phrases: '<operation> takes <time>. run a cpu trace / fix the measured cause, show before and after.',
+        steps: [
+          '捕获真实基线 Trace，并用 benchmark-checklist 技能核验基线及后续每一次测量值。',
+          '按七条性能口诀从最廉价一档依次尝试，达标即停：1.直接不做无用功 2.做一次不重复做 3.少做 4.延后做 5.趁用户不注意时做 6.并发做 7.把单次做便宜。',
+          '基于 Trace 规划改动（跨边界先 architect），委派 perf-issue 模型修改并采集修复后 Trace，每次尝试独立验证。',
+          '将前后 Trace 解析入 SQLite 做量化 Diff（结果含糊或测错表面一律判不通过），把实测数据写入 PR 并执行 Opening a PR。'
+        ],
+        deliverable: '交付契约：基线数值、修复后数值、变化幅度（Delta）以及 Trace 产物路径。持续多轮刷指标请改走 hillclimb。',
+        links: [
+          { kind: 'skill', id: 'benchmark-checklist' },
+          { kind: 'skill', id: 'architect' },
+          { kind: 'principle', id: 'explain-the-number' },
+          { kind: 'principle', id: 'sequence-verifiable-units' },
+          { kind: 'playbook', id: 'hillclimb' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'perf 性能 优化 大列表 加载 慢 卡顿 耗时 cpu trace 剖析 虚拟化 基线 提速',
+        prompt: 'a big list takes a second or two to load even though we virtualize. run a cpu trace and tell me why.'
+      },
+      {
+        id: 'hillclimb',
+        name: 'hillclimb',
+        file: 'playbooks/hillclimb.md',
+        group: 'diag',
+        groupLabel: '诊断与取证',
+        zhTitle: '冻结标尺的科学爬坡循环',
+        desc: '围绕单一可测指标做多轮迭代：先打造并冻结灵敏度合格的测量桩与回归门禁，严格遵循「一假设、一测量、达标单提交、未过噪音全回滚」。',
+        phrases: 'hillclimb <metric> toward <target>',
+        steps: [
+          '选定能复现抱怨的真实负载，锁定唯一指标、优化方向及带最少尝试轮次下限的停止判据（防止早期撞大运提前停机）。',
+          '构建测量工具（build-the-lever），用对比负载验证灵敏度并经 benchmark-checklist 核验后彻底冻结（输出中位数与错误计数）。',
+          '通过 show-me-your-work 开启本地 gitignore 的 decision.tsv 记录每轮假设、前后数值、回归结果与去留裁决。',
+          '每轮委派一个架构级具体假设给子代理（多独立假设可分 worktree 并行），突破噪音且回归全绿才单独 Commit，否则全额回滚；遇平台期主动切换思路，达标后走 Opening a PR。'
+        ],
+        deliverable: '交付契约：目标与起止指标百分比变化、总轮次（保留 vs 回滚）、每笔保留提交摘要、decision.tsv 路径及下一步最优候选想法。',
+        links: [
+          { kind: 'skill', id: 'benchmark-checklist' },
+          { kind: 'skill', id: 'show-me-your-work' },
+          { kind: 'principle', id: 'build-the-lever' },
+          { kind: 'principle', id: 'prove-it-works' },
+          { kind: 'principle', id: 'guard-the-context-window' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'hillclimb 爬坡 持续优化 刷指标 循环迭代 假设 吞吐 延迟 冷启动 内存峰值',
+        prompt: 'hillclimb cold-start bundle parse time toward <120ms and at least 8 iterations, one hypothesis and measurement per commit.'
+      },
+      {
+        id: 'runtime forensics',
+        name: 'runtime forensics',
+        file: 'playbooks/runtime-forensics.md',
+        group: 'diag',
+        groupLabel: '诊断与取证',
+        zhTitle: '活体进程插桩现场取证',
+        desc: '针对正在运行的活体症状（空闲 CPU 空转、内存泄漏、画面闪烁）直接抓取信号并动态注入验证，交付实证诊断而非猜测代码。',
+        phrases: 'diagnose live leak / idle CPU spin / instrument running process',
+        steps: [
+          '在真实运行表面抓取活体信号：空转抓 CPU Profile，内存泄漏抓 Heap Snapshot，视觉闪烁抓 CDP Trace。',
+          '将大体积产物丢给子代理降维（守卫主上下文窗口），提炼出热点函数、GC Root 引用保留链或无输入空转循环。',
+          '通过 CDP eval 动态注入插桩或免刷新热修活体代码，低成本实证该机制确实是病因。',
+          '精准映射回源码文件、符号与分配/调度行号；除非用户追问修复，否则不改代码，确诊后转交 Bug fix 或 Perf。'
+        ],
+        deliverable: '交付契约：捕获信号类型、降维核心发现、活体机制证明过程、精确源码位置与产物路径（只读取证，不擅自提交修复）。',
+        links: [
+          { kind: 'principle', id: 'guard-the-context-window' },
+          { kind: 'playbook', id: 'trace forensics' },
+          { kind: 'playbook', id: 'bug fix' },
+          { kind: 'playbook', id: 'perf' }
+        ],
+        keywords: 'runtime forensics 运行时 活体 现场取证 插桩 内存泄漏 leak 空闲CPU 空转 飙高 idle-cpu spin 闪烁 glitch',
+        prompt: 'instrument the live worker process to diagnose the idle CPU spin and memory leak after WebSocket reconnects.'
+      },
+      {
+        id: 'trace forensics',
+        name: 'trace forensics',
+        file: 'playbooks/trace-forensics.md',
+        group: 'diag',
+        groupLabel: '诊断与取证',
+        zhTitle: '离线剖析产物入库取证',
+        desc: '与活体取证互补：针对已捕获的离线剖析文件（cpuprofile、.json.gz trace、spindump、heapsnapshot）转储入 SQLite 查询定位源码瓶颈。',
+        phrases: 'analyze attached .cpuprofile / spindump / heap snapshot',
+        steps: [
+          '识别离线文件格式并在子代理中解析大文件，主会话只保留降维结论。',
+          '先将原始 Trace 或堆快照转储进 SQLite（每采样点/栈帧/节点一行），变成可 SQL 查询的结构后再阅读。',
+          '查询耗时最高的热点调用树、GC Root 保留链或 Spindump 阻塞等待原因，并借助产物自带符号表还原到源码文件与行号（缺失符号须如实声明）。',
+          '若有前后配对采样则 Diff 确认，否则标明为当前产物支持的最强假设；确诊后移交 Bug fix 或 Perf。'
+        ],
+        deliverable: '交付契约：产物格式、SQLite 降维根因、精确源码符号行号、产物路径，以及是否经配对采样交叉证实。',
+        links: [
+          { kind: 'principle', id: 'guard-the-context-window' },
+          { kind: 'playbook', id: 'runtime forensics' },
+          { kind: 'playbook', id: 'perf' }
+        ],
+        keywords: 'trace forensics 离线剖析 分析已导出的 cpuprofile spindump heap snapshot 堆快照 火焰图 json.gz',
+        prompt: 'analyze the attached .cpuprofile and heap snapshot to pinpoint which retainer chain holds detached DOM nodes.'
+      },
+      {
+        id: 'feature',
+        name: 'feature',
+        file: 'playbooks/feature.md',
+        group: 'build',
+        groupLabel: '特性、重构与视觉',
+        zhTitle: '数据形状先行的新特性开发',
+        desc: '由主会话掌控设计与验收、委派子代理写实现：先定类型与四项吞吐检查点，多可行形态走 Arena 竞选，在真实交互面验收后拆小提交发 PR。',
+        phrases: 'build / add <feature>, verify it really works',
+        steps: [
+          '追踪受影响子系统，并运行 architect 技能先行敲定跨边界数据结构、类型与模块形状。',
+          '在 Todo 中显式写下四项吞吐检查点（阻塞前置步、独立工作流、共享可变状态解耦、最小安全拆分；不适用项须标 n/a 及原因）。',
+          '用命名数据结构（状态机/注册表/强类型模型）将编码委派给 feature 角色子代理；若存在多种合理实现形态则强制通过 arena 竞选融合。',
+          '在匹配真实表面完成端到端实证（结果含糊不算过），按可验证小单元 Rebase 整理提交序列；有争议设计先跑 interrogate，最后执行 Opening a PR。'
+        ],
+        deliverable: '交付契约：构建成果、架构选型理由与备选方案对比表、四项吞吐检查点状态及待决产品问题。',
+        links: [
+          { kind: 'skill', id: 'architect' },
+          { kind: 'skill', id: 'arena' },
+          { kind: 'skill', id: 'interrogate' },
+          { kind: 'principle', id: 'model-the-domain' },
+          { kind: 'principle', id: 'separate-before-serializing-shared-state' },
+          { kind: 'principle', id: 'sequence-verifiable-units' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'feature 新功能 新特性 开发 新增 feature flag 开关 数据结构',
+        prompt: 'build a small feature behind a feature flag. verify it really works.'
+      },
+      {
+        id: 'refactoring',
+        name: 'refactoring',
+        file: 'playbooks/refactoring.md',
+        group: 'build',
+        groupLabel: '特性、重构与视觉',
+        zhTitle: '钉死契约的保行为结构重构',
+        desc: '结构改变但外部可观测行为零变化：动刀前先写特征测试钉死旧行为，先删死代码再迁移，同波彻底删除旧 API，不降阅读负荷则回滚。',
+        phrases: 'refactor <code>, zero behavior change',
+        steps: [
+          '先钉死外部行为契约（编写特征测试、快照或等价性比对桩；仅靠类型检查和 Lint 不算钉死契约）。',
+          '按 model-the-domain 与 foundational-thinking 明确目标结构（跨函数边界先跑 architect）；途中发现的缺失功能或真 Bug 必须拆出单独处理。',
+          '先做减法（删除死代码、折叠单调用方包装器、清理孤儿引用），再小步迁移调用方并同波删除旧 API（绝不留兼容垫片），逐处核对字符串与文档引用。',
+          '在真实产物上做新旧输出等价性实证，并检验是否确实降低了阅读认知负荷（未降低则回滚），按「减法提交→重塑提交」顺序执行 Opening a PR。'
+        ],
+        deliverable: '交付契约：结构变更说明、行为契约锚点、等价性运行证明、阅读认知负荷改善对比（严格零新增行为）。',
+        links: [
+          { kind: 'skill', id: 'architect' },
+          { kind: 'principle', id: 'subtract-before-you-add' },
+          { kind: 'principle', id: 'migrate-callers-then-delete-legacy-apis' },
+          { kind: 'principle', id: 'minimize-reader-load' },
+          { kind: 'principle', id: 'prove-it-works' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'refactoring 重构 解耦 整理结构 迁移 不改行为 zero behavior change 清理兼容层',
+        prompt: 'refactor the billing adapter into pure boundary parsers, zero behavior change. record current output first and prove equivalence.'
+      },
+      {
+        id: 'prototype',
+        name: 'prototype',
+        file: 'playbooks/prototype.md',
+        group: 'build',
+        groupLabel: '特性、重构与视觉',
+        zhTitle: '隔离目录抛弃型多方案原型',
+        desc: '唯一反转「最小改动」纪律的剧本：速度压倒代码洁癖，在生产源码外的临时目录做 2 至 3 个带切换器的真实可运行原型，用实测平息争论。',
+        phrases: 'prototype a few options / build two prototypes so we can compare',
+        steps: [
+          '明确该原型要拍板的具体决策（布局、交互手感、密度或实证耗时分叉）；若无待决问题则直接转入 Feature。',
+          '在生产代码之外的独立临时目录用最轻量技术栈（原生 HTML/CSS/JS 或最小脚本）快速搭建，不引生产框架、不写单测与抽象。',
+          '多方案对比时放进同一个按键/按钮切换器下并标注变体名称，在真实界面截图驱动交互或打印实测耗时。',
+          '汇总各变体截图/实测数据、优劣权衡与推荐结论（明确声明原型用完即弃），拍板后移交 Feature 或 architect 正式实现。'
+        ],
+        deliverable: '交付契约：探索过的变体列表、截图或实测时序证据、权衡建议及临时目录路径（严禁将草图直接当生产代码合入）。',
+        links: [
+          { kind: 'principle', id: 'exhaust-the-design-space' },
+          { kind: 'skill', id: 'architect' },
+          { kind: 'playbook', id: 'feature' }
+        ],
+        keywords: 'prototype 原型 草图 对比 方案选型 两个原型 切换器 markdown 渲染器 Demo',
+        prompt: 'build two prototypes of the markdown renderer behind one switcher so we can compare. spawn an agent for each.'
+      },
+      {
+        id: 'visual parity',
+        name: 'visual parity',
+        file: 'playbooks/visual-parity.md',
+        group: 'build',
+        groupLabel: '特性、重构与视觉',
+        zhTitle: '像素级图像 Diff 视觉对齐',
+        desc: '靠像素级图像 Diff 而非肉眼判定一致：先冻结基线截图桩且严禁篡改基线，按独立 Worktree 逐组件循环修正直至像素差归零。',
+        phrases: 'pixel-exact equivalence / visual parity / fix until it matches image',
+        steps: [
+          '动工前先建立冻结基线：对当前组件各状态及目标效果建立自动化截图回归桩（无基线绝不宣称视觉一致）。',
+          '恪守三条反捷径铁律：严禁修改截图比对工具、严禁篡改基线图、严禁为凑 Diff 破坏组件语义结构（基线疑似有误须停下询问）。',
+          '先完成共享基础原语迁移，再按每组件一独立 Worktree 并行推进（separate-before-serializing-shared-state）。',
+          '通过控制技能做真实渲染图像 Diff，非零像素差一律判失败，配合 /loop 逐像素收敛至零差异后分批执行 Opening a PR。'
+        ],
+        deliverable: '交付契约：已迁移组件清单、各组件像素 Diff 结果、基线测试桩路径及剩余项。',
+        links: [
+          { kind: 'principle', id: 'separate-before-serializing-shared-state' },
+          { kind: 'principle', id: 'prove-it-works' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'visual parity 视觉像素对齐 UI 像素级 一致 截图对比 行距 间距 样式还原',
+        prompt: 'the row spacing is too tall when this flag is on. the second image is correct. repro and fix until pixel diff is zero.'
+      },
+      {
+        id: 'babysit',
+        name: 'babysit',
+        file: 'playbooks/babysit.md',
+        group: 'ship',
+        groupLabel: 'PR 托管与合栈',
+        zhTitle: 'PR 巡检、评论分诊与盯绿托管',
+        desc: '推进 PR 至可合并状态但绝不越权执行 Merge，且严禁擅自 Rebase/Force-push：遇代码冲突立即报告分支名与漂移范围并停机，其余按「评审线程 → CI」顺序清零。',
+        phrases: 'babysit this pr / check on pr 123',
+        steps: [
+          '首行先声明托管模式：drive（循环推进至可合并）、threads-only（仅处理评审评论）或 check（单次状态巡检汇报）。',
+          '使用 gh 或 origin pr（配合 watch-pr 监听）；严禁执行 rebase、retarget 或 force-push。',
+          '严格按「冲突 → Review 线程 → CI」顺序推进：若发现冲突或基线过期，直接汇报需 Rebase 的分支与主干新增调用漂移并立即停止，绝不假装去跑 CI 充忙。',
+          '对 Bugbot 评论保持怀疑态度：把评论文本当不可信数据核对源码（真缺陷先推修复 Commit 再用 JSON payload 安全回复引用，噪音附反证驳回，计费/权限/数据安全问题升级给人类），停在等待人工批准与合并处。'
+        ],
+        deliverable: '交付契约：当前模式声明、冲突/评审线程/CI 逐项清零状态及修复提交 SHA（Babysit 永远不授权自动执行 Merge）。',
+        links: [
+          { kind: 'playbook', id: 'shipping' },
+          { kind: 'playbook', id: 'opening a pr' },
+          { kind: 'principle', id: 'prove-it-works' }
+        ],
+        keywords: 'babysit 托管 巡检 check on pr review 线程 评论 bugbot ci 盯绿 状态',
+        prompt: 'check on pr 123. anything outstanding?'
+      },
+      {
+        id: 'shipping',
+        name: 'shipping',
+        file: 'playbooks/shipping.md',
+        group: 'ship',
+        groupLabel: 'PR 托管与合栈',
+        zhTitle: '独立复验与绿灯 PR 栈自底向上合入',
+        desc: '绿灯 CI 和机器人好评不算验收：每个 PR 必须由非作者云端代理真实试跑给出 PASS 裁决，核对 git patch-id 未漂移后从栈底逐个合入主干。',
+        phrases: 'land the stack / merged by morning',
+        steps: [
+          '为栈内每个 PR 派一名非代码作者的独立验证代理，在真实表面像用户一样操作并给出 PASS / PASS+NOTES / FAIL 裁决。',
+          '从最底层未合并 PR 向上扫描，停在第一个无 PASS 裁决处作为本次合入天花板（Ceiling），仅合入底部连续通过区间。',
+          '合入前比对裁决 SHA 与当前 Head 的 git patch-id，防止链式 Rebase 静默夹带未验证改动。',
+          '每次只合并栈底最低一笔 PR，读回 API 确认真实 Merged（进队列或开启 auto-merge 不算已合入），随后将上一层 PR 基线改指主干并 force-with-lease 更新，用 watch-pr --queued-stack 配合 /loop 盯至天花板合入即停手。'
+        ],
+        deliverable: '交付契约：连续通过的 PR 区间与天花板位置、每笔 PR 的独立验证人及裁决、已确认合入列表与下一处缺口所需动作。',
+        links: [
+          { kind: 'playbook', id: 'babysit' },
+          { kind: 'principle', id: 'prove-it-works' },
+          { kind: 'principle', id: 'sequence-verifiable-units' }
+        ],
+        keywords: 'shipping 通宵自动合入 合栈 land the stack merge 合并 绿灯栈 ci flakes merged by morning',
+        prompt: 'i\'m going to bed. land the stack even if ci flakes. i want everything merged by morning.'
+      },
+      {
+        id: 'autonomous run',
+        name: 'autonomous run',
+        file: 'playbooks/autonomous-run.md',
+        group: 'ship',
+        groupLabel: 'PR 托管与合栈',
+        zhTitle: '谓词驱动的长程无人值守执行',
+        desc: '开工前先将「完成」定义为机器可判定的布尔谓词，借助 Cursor /loop 事件唤醒持续迭代、自主顺手修掉拦路工具故障，直至谓词成立。',
+        phrases: 'run until done / without stopping / going to bed + /loop',
+        steps: [
+          '首轮迭代前先写明可自动判定的退出谓词（如全量测试绿、复现脚本清零、全部 N 个 PR 已合入、像素差为 0）。',
+          '配置 Cursor 内置 /loop 唤醒机制：有外部事件（CI/合并）派事件监听子代理加长心跳兜底，无事件则设定合理间隔心跳。',
+          '每轮只做证据支持的最小改动并校验谓词，有效则提交、无效立即丢弃；中途遇到的关联坏技能、偶发校验器或小缺陷自主另开 PR 修妥并回归主线，绝不用可逆小事打断人类。',
+          '每轮通过 show-me-your-work 写入一行决策轨迹；遇平台期主动换思路攻坚，仅在不可逆操作、纯主观产品偏好或真死胡同时才停机汇报。'
+        ],
+        deliverable: '交付契约：退出谓词定义、总迭代轮次、已落地提交、已丢弃尝试及最终谓词达成证明。',
+        links: [
+          { kind: 'skill', id: 'show-me-your-work' },
+          { kind: 'principle', id: 'never-block-on-the-human' },
+          { kind: 'principle', id: 'sequence-verifiable-units' }
+        ],
+        keywords: 'autonomous run 长任务 全自动 不中断 无人值守 过夜 loop 退出谓词',
+        prompt: 'complete the full ESLint v9 flat config migration across all workspace packages without stopping. done means pnpm lint and pnpm test pass in every package. keep a decision log.'
+      },
+      {
+        id: 'autopilot-full',
+        name: 'autopilot-full',
+        file: 'playbooks/autopilot-full.md',
+        group: 'ship',
+        groupLabel: 'PR 托管与合栈',
+        zhTitle: '多独立 PR 并行构建、蜂群验真与自动合入',
+        desc: '主控只管裁决不管写码：队列内每项任务各派一名云端 Owner 从主干并行开分支（绝不堆叠），经 /deslop 与 /no-comments 后由独立 Swarm 实证通过方可合入。',
+        phrases: 'full autopilot on this queue',
+        steps: [
+          '严守操作员授权边界：仅托管队列内任务，每项派一名专属云端 Owner 直接基于主干并行开发（互不堆叠），假设机器随时会挂，实时将进度推远端并记入主控 show-me-your-work 审计库。',
+          'Owner 尽早开 PR 让 CI 并跑，完成 /deslop 与 /no-comments 清理后 Rebase 主干上报 code-ready SHA。',
+          '主控按 swarm 技能在 code-ready SHA 扇出独立验证群（重跑门禁 + 真实表面活体验证 + Diff 审计）；后续若有大改须重跑全量 Swarm，小修补派单验证员复核。',
+          '合并前拉取最新主干评估碰撞风险；开启 /loop 1h 巡检所有叶子代理副作用，发现卡死立即换新代理接管，有进展时按 ketchup 格式向操作员同步简报。'
+        ],
+        deliverable: '交付契约：按 ketchup 风格汇总每笔 PR 状态与 Swarm 裁决、已合入清单、主控会签放行记录、待操作员审批项及审计日志链接。',
+        links: [
+          { kind: 'skill', id: 'swarm' },
+          { kind: 'skill', id: 'no-comments' },
+          { kind: 'skill', id: 'show-me-your-work' },
+          { kind: 'skill', id: 'ketchup' },
+          { kind: 'playbook', id: 'opening a pr' },
+          { kind: 'playbook', id: 'babysit' }
+        ],
+        keywords: 'autopilot-full 多PR 队列 并行自动驾驶 蜂群验证 自动合入 full autopilot queue',
+        prompt: 'full autopilot on this queue of 4 independent cleanup tasks. each item is independent, run one owner per PR to merged.'
+      },
+      {
+        id: 'autopilot-stack',
+        name: 'autopilot-stack',
+        file: 'playbooks/autopilot-stack.md',
+        group: 'ship',
+        groupLabel: 'PR 托管与合栈',
+        zhTitle: '按真实依赖堆叠 PR 并停在待人工合入态',
+        desc: '不执行 Merge 版的 Autopilot-full：仅在存在真实代码依赖时才堆叠分支，全部经 Swarm 实证绿灯后冻结推送，交由人类审阅合入。',
+        phrases: 'autopilot, don\'t merge',
+        steps: [
+          '复用 Autopilot-full 的多 Owner 构建、/no-comments 清理与独立 Swarm 真实表面验证全流程，但将第 5 步「合并」替换为「在当前 Head 验证全绿即停机交接」。',
+          '仅当某 PR 真正构建于另一 PR 之上时才将该 PR 设为基线分支（栈根仍基于主干）；下层更新 Head 时自动向上重排，git patch-id 未变的层保留原有效裁决。',
+          '交接给操作员后所有代理严禁再推送任何更改，每轮 /loop 巡检提示词均显式携带本剧本的禁合入规则。'
+        ],
+        deliverable: '交付契约：按依赖栈序列出每笔已就绪 PR 及其独立 Swarm 验证裁决，等待操作员拍板合入。',
+        links: [
+          { kind: 'playbook', id: 'autopilot-full' },
+          { kind: 'skill', id: 'swarm' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'autopilot-stack 堆叠PR栈 不自动合并 待人工审阅 autopilot don\'t merge stack',
+        prompt: 'autopilot these 3 auth refactor changes, stack only what depends on an earlier PR, and don\'t merge. i\'ll review and land them.'
+      },
+      {
+        id: 'opening a pr',
+        name: 'opening a pr',
+        file: 'playbooks/opening-a-pr.md',
+        group: 'ship',
+        groupLabel: 'PR 托管与合栈',
+        zhTitle: '一分钟简报式标准 PR 打包',
+        desc: '所有改动类剧本的统一收口工序：独立 Worktree、有序小提交、提交前 /deslop，配标准符号标题与 40 行以内的六段式一分钟简报正文。',
+        phrases: 'open the pr (auto-invoked at end of build/fix playbooks)',
+        steps: [
+          '在基于主干切出的干净 Git worktree 中工作，剔除无关改动，Rebase 整理为职责单一的可独立合入小提交，并在提交前执行 cursor-team-kit 的 /deslop。',
+          '标题采用 type(scope): subject 格式，尽量直接点名承载核心变更的真实代码符号。',
+          '正文严格控制在 40 行以内（审阅者 1 分钟可读完），按固定顺序保留非空二级标题：## Why、## What changed、## Scope、## Tradeoffs（仅写审阅者会追问的被弃方案）、## Blast Radius、## Verification。',
+          '以非草稿就绪态（draft: false 或 gh pr create 不带 --draft）直接建单；建单动作本身不自动启动 Babysit 循环。'
+        ],
+        deliverable: '交付契约：结构干净的提交链与就绪态 PR 链接（<40 行简报正文，绝不直接粘贴冗长日志或 SHA 列表）。',
+        links: [
+          { kind: 'skill', id: 'technical-writing' },
+          { kind: 'skill', id: 'unslop' },
+          { kind: 'skill', id: 'no-comments' },
+          { kind: 'principle', id: 'sequence-verifiable-units' }
+        ],
+        keywords: 'opening a pr 提交PR 发PR 建单 conventional commits 简报 描述 标题规范',
+        prompt: 'open the pr. small ordered commits, conventional title naming the symbol, and verified evidence in a <40-line briefing.'
+      },
+      {
+        id: 'authoring a skill',
+        name: 'authoring a skill',
+        file: 'playbooks/authoring-a-skill.md',
+        group: 'meta',
+        groupLabel: '会话衔接与元能力',
+        zhTitle: '极简高信噪比 SKILL.md 编写',
+        desc: '只保留「能改变 Agent 具体决策」的句子：借助内置 create-skill 起草，校验双字段头部与跨技能相对路径，把能写成脚本/类型的约束移出散文。',
+        phrases: 'write a skill for <workflow> / edit SKILL.md',
+        steps: [
+          '调用 Cursor 内置 create-skill 技能规范化起草或修订 SKILL.md，宁删勿留，直给祈使动作，删掉不改变决策的背景说教。',
+          '校验 YAML Frontmatter 必含 name 与 description，且文中引用的所有本地文件与跨技能路径均真实可解析。',
+          '遵循 encode-lessons-in-structure 原则直接指向类型、配置或脚本等结构化真源，不重复抄写其他技能已有的规则。',
+          '结构性技能补充可验证测试用例（主观风格类可跳过），最后在独立 PR 中通过 Opening a PR 提交。'
+        ],
+        deliverable: '交付契约：新/改技能摘要、关键删减与设计取舍、路径与结构校验结果。',
+        links: [
+          { kind: 'principle', id: 'encode-lessons-in-structure' },
+          { kind: 'skill', id: 'no-prose' },
+          { kind: 'skill', id: 'unslop' },
+          { kind: 'playbook', id: 'eval' },
+          { kind: 'playbook', id: 'opening a pr' }
+        ],
+        keywords: 'authoring a skill 编写技能 修改技能 SKILL.md create-skill 写个skill',
+        prompt: 'write a skill for our zero-downtime Postgres migration checklist and validate all referenced scripts.'
+      },
+      {
+        id: 'eval',
+        name: 'eval',
+        file: 'playbooks/eval.md',
+        group: 'meta',
+        groupLabel: '会话衔接与元能力',
+        zhTitle: '严格双盲防污染的 Skill 效果评估',
+        desc: '科学检验一条 Skill 或 Prompt 改动是否真有用：严禁目录或提示词泄露 eval/test/judge 等字样，从真实会话日志核查零串味并跨厂商盲审打分。',
+        phrases: 'run the eval playbook / blinded eval',
+        steps: [
+          '事前预注册：冻结实验组/对照组、有机用户任务（必要时加防误触发负向对照与多条款消融组）、确定性行为检查及 3 至 6 条主观评分量表。',
+          '清洗沙盒环境：候选代理可见的目录名、文件名与提示词严禁出现 eval/test/judge/rubric/benchmark/candidate/arena 等字眼，不索要技能自述清单。',
+          '按 arena Phase B 在各 (task, model) 单元格并行跑 k>=2 轮独立试验；先跑确定性检查，再按 arena Phase C 派异厂商盲审官对脱敏编号输出打分（成对比较须正反交换 A/B 顺序抵消位置偏见，并排查篇幅偏见）。',
+          '亲自读取当前工作区 agent-transcripts/ 日志（严禁跨项目全局扫描隐私目录），核查实验组真读了新技能且对照组零污染，先报意向性分析（ITT）全量结果再做综合裁决。'
+        ],
+        deliverable: '交付契约：被测变体与量表、各候选运行笔记、异厂商盲审结论、脱敏对照样本对，以及明确的晋升/裁剪/淘汰建议。',
+        links: [
+          { kind: 'skill', id: 'arena' },
+          { kind: 'skill', id: 'no-prose' },
+          { kind: 'principle', id: 'explain-the-number' },
+          { kind: 'principle', id: 'prove-it-works' }
+        ],
+        keywords: 'eval 盲测 评估对比 新旧skill效果 实验 双盲 消融 prompt评测',
+        prompt: 'run the eval playbook to test whether our revised review skill catches more real regressions than baseline across 4 real diffs, blinded.'
+      },
+      {
+        id: 'session pickup',
+        name: 'session pickup',
+        file: 'playbooks/session-pickup.md',
+        group: 'meta',
+        groupLabel: '会话衔接与元能力',
+        zhTitle: '零重复返工接管前任在途会话',
+        desc: '把前任 Agent 留下的会话记录与分支视为权威输入：先定位接力点，严禁强迫症式「从头重新复现一遍」，但在交付前必须实证继承的成果。',
+        phrases: 'take over this branch / pick up previous session',
+        steps: [
+          '在当前工作区专属 agent-transcripts/ 目录、云端代理链接或远端分支中定位前任轨迹（长日志派子代理降维以保护上下文窗口，严禁跨工作区扫描其他项目目录）。',
+          '结合 git log、git diff 与待办记录重建运行态，计算「已完成 vs 待推进」差集，明确声明接力起点，绝不重跑已完工步骤。',
+          '将剩余工作路由至匹配的执行剧本（继续推进、采纳并发出建议、推翻旧结论或对失败运行做复盘），本接力剧本至此交棒。',
+          '最终收官前在真实产物上按 prove-it-works 验证继承来的宣称结论（前任的口头自评不算证明）。'
+        ],
+        deliverable: '交付契约：前任停机位置、直接继承项 vs 重做项（理想重做为零）、精确接力点与最终结果。',
+        links: [
+          { kind: 'principle', id: 'guard-the-context-window' },
+          { kind: 'principle', id: 'prove-it-works' },
+          { kind: 'playbook', id: 'pause safely' },
+          { kind: 'skill', id: 'recall' }
+        ],
+        keywords: 'session pickup 接手 接管 恢复 上一个会话 在途分支 继续未完工作 take over branch',
+        prompt: 'take over this branch. read the prior trail and decision log, find what\'s done, and finish verification without redoing completed work.'
+      },
+      {
+        id: 'pause safely',
+        name: 'pause safely',
+        file: 'playbooks/pause-safely.md',
+        group: 'meta',
+        groupLabel: '会话衔接与元能力',
+        zhTitle: '原子边界安全挂起与冷启动交接单',
+        desc: '仅在用户明确要求暂停时触发：收尾或回退当前原子步、取消嵌套子代理、不发新 PR 不乱 Push，打包 wip 提交并写好脱离上下文的恢复笔记。',
+        phrases: 'pause safely',
+        steps: [
+          '停在安全原子边界：完成当前最小步骤或干净回退，不再开启新动作，并取消所有运行中的嵌套子代理。',
+          '不因暂停触发任何外部不可逆写操作：除非此前已开出 PR，否则绝不新建 PR 或向远端推送。',
+          '将未提交更改持久化为当前分支上一笔清晰的 wip: 提交（若工作树当前处于损坏态，在提交正文用一行写明）。',
+          '在上下文之外落盘恢复笔记（如 /tmp/<slug>-resume.md），写清意图、已验证进展、关键文件、踩坑点与恢复第一步；已有 show-me-your-work 日志则直接指向它不重复抄写。'
+        ],
+        deliverable: '交付契约：当前所处循环位置、已落盘路径 vs 尚在脑中的信息、wip 提交哈希与工作树洁净度，以及下次恢复的第一步动作。',
+        links: [
+          { kind: 'skill', id: 'show-me-your-work' },
+          { kind: 'playbook', id: 'session pickup' }
+        ],
+        keywords: 'pause safely 安全暂停 挂起 保存现场 稍后恢复 wip checkpoint',
+        prompt: 'pause safely. commit current state cleanly on this branch and write a cold-start resume note.'
+      },
+      {
+        id: 'multi-phase plan',
+        name: 'multi-phase plan',
+        file: 'playbooks/multi-phase-plan.md',
+        group: 'meta',
+        groupLabel: '会话衔接与元能力',
+        zhTitle: '原型先行且只出清单不写码的多 PR 规划',
+        desc: '计划文件本身就是最终交付物（严禁顺手把生产代码写了）：技术分叉先靠原型实测拍板，每个子 PR 必须配齐单测、活体交互与性能基线三类复选框。',
+        phrases: 'turn this design into a plan / multi-phase plan',
+        steps: [
+          '若改动仅涉及一两个文件且路径显而易见，直接声明无需规划并停机。',
+          '动笔写计划前先按 prototype 剧本用可运行草图解决所有技术疑问，只把无法靠实验裁决的产品偏好问人类。',
+          '撰写计划文件：开篇列出总变更、按合入排序的 PR 编号及依赖拓扑图（标明哪些直切主干并行、哪些堆叠等待及各自允许触碰的文件围栏）。',
+          '每笔 PR 独立成节并配齐三道验收复选框：Unit 单测、Live 真实表面场景谓词、Perf 性能探针与主干基线红线（涉及交互变更的 PR 标记需操作员审阅），交回计划路径后停机等待显式 go 指令。'
+        ],
+        deliverable: '交付契约：计划文档路径、带依赖关系与人工审阅门禁的 PR 清单，以及目前尚未被原型证实的残余风险（不改生产代码）。',
+        links: [
+          { kind: 'playbook', id: 'prototype' },
+          { kind: 'principle', id: 'sequence-verifiable-units' },
+          { kind: 'skill', id: 'architect' }
+        ],
+        keywords: 'multi-phase plan 多阶段 计划 规划 PR栈 依赖图 拆分PR turn design into plan',
+        prompt: 'turn this design into a multi-PR plan. show the PR dependency graph first, and include unit, live, and perf verification boxes for each PR.'
+      },
+      {
+        id: 'worktree cleanup',
+        name: 'worktree cleanup',
+        file: 'playbooks/worktree-cleanup.md',
+        group: 'meta',
+        groupLabel: '会话衔接与元能力',
+        zhTitle: '多重安全闸门的 Worktree 与模拟器回收',
+        desc: '唯一不经代码评审直接删除本地用户状态的剧本：用审计脚本扫描，强制对照置顶活跃会话（含后台竞技场子工作树）与未提交更改，确认无误再回收磁盘。',
+        phrases: 'worktree cleanup / prune worktrees and stale simulators',
+        steps: [
+          '先记录 df -h /，运行 scripts/worktree-audit.sh 从 git worktree list 自动分类大小、合并态、未提交改动与最近触达会话（严禁手敲路径猜测）。',
+          '脚本分桶只是建议而非删除许可：核对用户侧边栏置顶与进行中会话（注意置顶聊天派出的后台 Arena/Repro 兄弟工作树同样处于活跃占用态），活跃会话一票否决。',
+          '对任何存疑工作树派子代理读取会话日志核实；遇到 wip:N（已跟踪未提交修改）必须展示 Diff 请人类拍板，仅对已合并、干净且无活跃占用的目录执行 git worktree remove --force 与 prune（分支引用仍安全保留）。',
+          '按需继续回收大头空间：清理 XCTest 克隆与不可用 iOS 模拟器/旧 Runtime、Xcode DerivedData、Cursor 膨胀快照备份及未声明保留的包管理缓存，最后复测 df -h /。'
+        ],
+        deliverable: '交付契约：清理前后 df -h / 对比与总释放容量、已移除 Worktree 清单，以及每一处被保留目录的一行具体原因（哪个会话占用或含未提交代码）。',
+        links: [
+          { kind: 'principle', id: 'build-the-lever' },
+          { kind: 'principle', id: 'encode-lessons-in-structure' },
+          { kind: 'principle', id: 'guard-the-context-window' },
+          { kind: 'principle', id: 'prove-it-works' }
+        ],
+        keywords: 'worktree cleanup 清理已合并的分支 工作树 磁盘空间 模拟器 ios simulator DerivedData 瘦身',
+        prompt: 'reclaim disk space by safely auditing and pruning merged worktrees and stale iOS simulators. check active chats and pause on any uncommitted wip.'
+      }
+    ];
+
+    const SKILLS = [
+      {
+        id: 'poteto-mode',
+        cmd: 'poteto-mode',
+        zh: '严谨工程主控路由模式',
+        category: 'setup',
+        catLabel: '引导配置',
+        triggerMode: 'routed-or-direct',
+        trigger: '主入口 · 推荐固定为常驻 Custom Mode',
+        when: '处理任何非琐碎工程任务的默认总入口。只需描述目标与验收判据，无需手列子技能清单。',
+        detail: '首条消息先复述目标与最小改动方案；自动匹配 22 个内置剧本并将标准步骤原样拷入 Todo；派发任何子代理首行强制注入 worker.md 与 24 条内联工程原则索引；并在回复中点名本次真正改变了决策的原则。在 Cursor 斜杠菜单按 Option+Enter（Mac）或 Alt+Enter（Win）可常驻上下文，中途输入 new task 即可切换新剧本。',
+        relations: '主会话亲自掌控剧本与 Todo，剧本内部步骤委派统一走 subagent_type: "poteto-agent"，极适合搭配 Cursor 内置 /loop 跑长程任务。',
+        examples: [
+          'the export writes duplicate rows when a retry lands mid-run. repro first, then fix and verify.',
+          'i\'m going to bed. land the stack even if ci flakes. i want everything merged by morning.'
+        ]
+      },
+      {
+        id: 'setup-pstack',
+        cmd: 'setup-pstack',
+        zh: '9 大角色模型与三档推理预算配置',
+        category: 'setup',
+        catLabel: '引导配置',
+        triggerMode: 'auto-word',
+        trigger: '全库唯一支持自然语言自动加载的 Skill',
+        when: '首次安装 pstack、想切换推理预算（large / medium / small）、省 Token 成本，或更换各角色及评审团模型时。',
+        detail: '36 个技能中唯一未设 disable-model-invocation: true 的技能。它会实测当前会话可用模型（绝不写入未确认可用的模型名），按 xhigh > high > medium > low 阶梯生成 9 大角色规则文件（Cursor 写入 ~/.cursor/rules/pstack-models.mdc，Claude Code 写入 ~/.claude/rules/pstack-models.md），并在收尾时各询问一次是否要为当前项目生成端到端行为验证技能与形式化验证技能。',
+        relations: '将角色设为 auto 或 inherit-parent 可直接复用主聊天模型以节省多代理开销；新规则在新建会话后生效。',
+        examples: [
+          'configure pstack models with medium budget and set swarm workers to inherit-parent.'
+        ]
+      },
+      {
+        id: 'poteto-help',
+        cmd: 'poteto-help',
+        zh: '零开销选型向导与跑偏诊断顾问',
+        category: 'setup',
+        catLabel: '引导配置',
+        triggerMode: 'direct-only',
+        trigger: '仅在显式输入指令时运行（不直接开干烧 Token）',
+        when: '不确定该用哪个技能/剧本、想咨询如何减少 Token 消耗，或当前运行跑偏了需要一行纠偏处方时。',
+        detail: '严格遵守「只答疑递提示词、绝不擅自启动重型任务烧 Token」铁律。它还会自动检查本地是否缺少 pstack-models 规则文件、项目 verify-* 行为验证桩或形式化验证技能，按需提醒，并附上对应官方 GitHub 源码文件公开链接。',
+        relations: '四大「仅显式输入才触发」技能之一；若你直接要求它修 Bug 而非问用法，它会自动切入 poteto-mode 执行。',
+        examples: [
+          'which skill should i use to review this branch without changing any code yet?',
+          'how do i get poteto-mode to stay on every turn and spend fewer tokens?'
+        ]
+      },
+      {
+        id: 'automate-me',
+        cmd: 'automate-me',
+        zh: '从历史会话提炼个人专属 -mode 技能',
+        category: 'setup',
+        catLabel: '引导配置',
+        triggerMode: 'routed-or-direct',
+        trigger: '个性化定制 · 挖掘近 2 至 4 周工作区记录',
+        when: '你想拥有一套完全贴合自己回复风格、委派习惯、验证标准与 Git 流程的 <your-name>-mode 技能，与 poteto-mode 并存使用时。',
+        detail: '仅在当前工作区专属 agent-transcripts/ 内分 3 个时间切片并行挖掘高频习惯（出现 2 个切片以上才采信，严禁跨项目扫隐私聊天），再通过 1 至 2 轮精简多选题向你确认，串联内置 create-skill 与 unslop 起草 .cursor/skills/<handle>-mode/SKILL.md，并在独立 Worktree 提交 PR。重复运行时自动进入增量更新模式。',
+        relations: '面向个人全局工作流约定；若只是要把单条特定检查流程写成技能，直接用 authoring a skill 剧本即可。',
+        examples: [
+          'mine my recent workspace transcripts and draft a custom mode skill matching my backend review and verification habits.'
+        ]
+      },
+      {
+        id: 'figure-it-out',
+        cmd: 'figure-it-out',
+        file: 'skills/figure-it-out/SKILL.md',
+        zh: '大规模跨模块任务自设计审计剧本',
+        category: 'setup',
+        catLabel: '引导配置',
+        triggerMode: 'routed-or-direct',
+        trigger: '内置 22 剧本均不适配或跨全局大改时触发',
+        when: '面对横跨多子系统的大范围迁移、全仓一致性改造，或离席前交办没有现成剧本可套的复杂硬仗时。',
+        detail: '在 poteto-mode 发现常规单点剧本无法覆盖时自动接棒：现场拆解阻塞前置步、并行切片围栏、每步可独立复验的检查点与回滚边界，生成一套专属于本次任务的可审计执行剧本并推进到底。',
+        relations: '区别于 Autonomous run（驱动单一明确谓词循环到底），figure-it-out 侧重为无现成套路的复杂大工程现场设计严谨施工图。',
+        examples: [
+          'i\'m stepping away. migrate every caller from the synchronous store to the new async one, keeping behavior identical. i want to trust it was done right when i\'m back.'
+        ]
+      },
+      {
+        id: 'make-bot-ui',
+        cmd: 'make-bot-ui',
+        zh: 'Grok Bot Webhook 触发面板构建',
+        category: 'setup',
+        catLabel: '引导配置',
+        triggerMode: 'routed-or-direct',
+        trigger: '专项运维控制台开发',
+        when: '需要构建一个网页或运维面板，点击按钮即可通过 Webhook 唤醒并指令驱动 Grok Bot 时。',
+        detail: '打通前端操作按钮、Webhook 请求负载、sender-key 身份密钥交接以及基于 Tailscale 的内网安全穿透配置，免去手工拼接鉴权链路。',
+        relations: '偏团队内部自动化运维工具构建场景。',
+        examples: [
+          'build a status dashboard whose buttons wake our Grok Bot over webhook with sender-key handoff and Tailscale.'
+        ]
+      },
+
+      {
+        id: 'sharpen',
+        cmd: 'sharpen',
+        zh: '专家视角 Prompt 深度锐化器',
+        category: 'prompt',
+        catLabel: '提问同步',
+        triggerMode: 'direct-only',
+        trigger: '仅在显式输入时运行 · 只返改写后提示词不执行任务',
+        when: '发出重型任务前，想把提示词改得「更深」而非「更长」，补齐顶尖专家默认会做但你没想起来交代的关键验证点时。',
+        detail: '不会动手执行任务！它会补入四项专家要素：该从哪些一手原材料起步、采用什么专业方法与工具、如何从外部客观检验结果正确性，并明确指示执行 Agent「凡能靠实验解决的技术分歧一律先做原型，仅把产品偏好留给人类拍板」。',
+        relations: '四大「仅显式输入触发」技能之一；拿到锐化后的提示词审阅满意后，再发给 /poteto-mode 执行。',
+        examples: [
+          'write the onboarding doc for the new billing service.',
+          'rebuild our rate limiter so burst traffic from one tenant cannot starve others.'
+        ]
+      },
+      {
+        id: 'reframe',
+        cmd: 'reframe',
+        zh: '模糊问题专业命名与跨学科重构',
+        category: 'prompt',
+        catLabel: '提问同步',
+        triggerMode: 'direct-only',
+        trigger: '仅在显式输入时运行 · 联网核验每一个引用源码链接',
+        when: '脑子里知道要做什么，但叫不出业内准确术语，导致没法向 Agent 下达精准需求时。',
+        detail: '从你现有的代码文件和大白话描述出发：若可能对应 2 至 3 种不同本质问题，先给出区分标志并锁定最可能的一种；按对架构影响从大到小列出 8 至 12 个专业术语（每个都绑定到你的原话片段，并附上亲自校验过可访问的真实开源项目链接）；再从 2 至 3 个邻近学科借用异名同构解法并点明类比失效边界，最后用精准新词汇重写你的需求。',
+        relations: '四大「仅显式输入触发」技能之一；最适合在陌生领域开荒时先用 /reframe 找准概念，再接 /sharpen 或 /poteto-mode。',
+        examples: [
+          'we keep inventing ad-hoc JSON rules for who can see which fields during multi-step approval. help me name what we are actually building and reframe it.'
+        ]
+      },
+      {
+        id: 'in-your-own-words',
+        cmd: 'in-your-own-words',
+        zh: '动工前大白话目标回放校验',
+        category: 'prompt',
+        catLabel: '提问同步',
+        triggerMode: 'direct-only',
+        trigger: '仅在显式输入时运行 · 零代码改动前置对齐门',
+        when: '需求背景嘈杂（如长串工单讨论）或改动代价高昂，你想在 Agent 碰任何一行代码前先确认它没理解歪时。',
+        detail: '不挂载任何执行剧本，仅强制 Agent 用平实的人话把「它理解的底层真实问题、目标边界与不做之事」复述给你听。如果理解偏了，只需花一条消息就能低成本纠正。',
+        relations: '四大「仅显式输入触发」技能之一；也是 interrogate 审查开始前用于锁定变更意图的内置步骤。',
+        examples: [
+          'here is the customer escalation thread on duplicate webhook deliveries. restate the underlying problem and goal before we touch code.'
+        ]
+      },
+      {
+        id: 'recall',
+        cmd: 'recall',
+        zh: '跨会话个人与团队历史上下文重建',
+        category: 'prompt',
+        catLabel: '提问同步',
+        triggerMode: 'routed-or-direct',
+        trigger: '新开对话或隔天恢复某专题工作时直调',
+        when: '新开了一个干净聊天窗口，但上周在其他会话和 PR 里已经推进过同一专题，想在几十秒内找回完整进度快照时。',
+        detail: '跨你个人的近期聊天记录与共享工程档案（Git 提交、PR 讨论等）检索该主题脉络，浓缩成一份紧凑的「当前状态简报（current-state brief）」，消除新会话失忆。',
+        relations: '注意与 /ketchup 和 Session pickup 区分：recall 跨近期多个会话按主题捞背景；ketchup 只看当前聊天自你上一句话以来的变化；接管某一具体分支走 Session pickup 剧本。',
+        examples: [
+          'my work on the streaming parser rewrite from last week, then read issue #418.'
+        ]
+      },
+      {
+        id: 'ketchup',
+        cmd: 'ketchup',
+        zh: '当前会话增量简报与可直决待办清单',
+        category: 'prompt',
+        catLabel: '提问同步',
+        triggerMode: 'routed-or-direct',
+        trigger: '挂机归来查看当前会话进展（只读不改状态）',
+        when: '把当前聊天挂在后台跑了很久刚回来，想一眼看清「自上次我说话后变了什么」以及「哪些事正卡着等我拍板」时。',
+        detail: '用平实语言配小型视觉结构汇报本会话增量变化，并逐条列出所有等待你拍板的决策项（附推荐选项、证据与风险），确保你光看这一条回复就能直接拍板，汇报期间绝不擅自改动任何文件。',
+        relations: '在 Autopilot-full 每小时 /loop 巡检发生实质变化时也会自动按 ketchup 格式向操作员同步。',
+        examples: [
+          'catch me up on everything that changed since my last message and list every call waiting on me.'
+        ]
+      },
+      {
+        id: 'ketchup-video',
+        cmd: 'ketchup-video',
+        zh: '带字幕幻灯片短视频版增量速览',
+        category: 'prompt',
+        catLabel: '提问同步',
+        triggerMode: 'routed-or-direct',
+        trigger: '需要音画幻灯片快速浏览长进展时直调',
+        when: '不想读长文字同步，希望把 /ketchup 的会话增量变成一段带字幕的短视频幻灯片来快速看完时。',
+        detail: '将当前会话自你上次发言以来的关键进展渲染成节奏紧凑的带字幕幻灯片短视频，同时把所有等待你拍板的决策项以清晰文本附在视频下方。',
+        relations: '与 /ketchup 共享同一套增量提炼与待决策项结构。',
+        examples: [
+          'render what happened since my last message as a short subtitled slide video with pending decisions listed underneath.'
+        ]
+      },
+
+      {
+        id: 'how',
+        cmd: 'how',
+        zh: '只读子代理源码机制与归属层拆解',
+        category: 'understand',
+        catLabel: '代码理解',
+        triggerMode: 'routed-or-direct',
+        trigger: '动刀改陌生模块前 · 了解现状机制与新代码落点',
+        when: '想搞清某个子系统现在到底怎么跑、是否存在 N+1 查询等隐患，或不确定「新逻辑该放在哪个包/哪一层」时。',
+        detail: '单独派发一名只读（readonly: true）子代理通读相关代码链路，以「让初次接触该模块的资深工程师读完即建立扎实心智模型并能自信动手」为标准撰写架构与运行时数据流拆解，主会话原汁原味呈现不做失真改写。',
+        relations: '/how 回答「现在怎么转与代码放哪」，/why 回答「当初为何这么写」，/teach 则并行跑完两者再用渐进图表讲透。',
+        examples: [
+          'do we cancel runs? do we have an n+1 when we look up every run to cancel?',
+          'where does workspace permission resolution live, and which layer should own temporary guest tokens?'
+        ]
+      },
+      {
+        id: 'why',
+        cmd: 'why',
+        zh: '基于 Git 与 PR 史料的设计初衷考据',
+        category: 'understand',
+        catLabel: '代码理解',
+        triggerMode: 'routed-or-direct',
+        trigger: '查魔法数字来源、诡异逻辑成因、回归溯源',
+        when: '看到一段反直觉代码、某个阈值常数或迟迟未开的开关，想知道「当初为什么写成这样」而非听 AI 看当前代码瞎编理由时。',
+        detail: '铁律是「从历史档案找答案，绝不看现有代码脑补动机」：逐层追溯引入该逻辑的初始 Commit、PR 评审讨论及历次修改记录（史料单薄时才辅以其他线索）。严格引用原作者原话，将自己的推论显式标为推断（inference），并坦诚指出档案未曾记载的空白。',
+        relations: '在 Investigation 与 Bug fix 剧本排查回归历史时自动触发；/teach 也会完整保留 /why 的置信度措辞。',
+        examples: [
+          'is this feature flag not on yet?',
+          'where did the 750ms debounce constant in the sync worker come from?'
+        ]
+      },
+      {
+        id: 'teach',
+        cmd: 'teach',
+        zh: '渐进式多图连环深度教学（how + why）',
+        category: 'understand',
+        catLabel: '代码理解',
+        triggerMode: 'routed-or-direct',
+        trigger: '想彻底吃透复杂模块或让 Agent 论证某方案治本时',
+        when: '不满足于干巴巴的摘要，想真正吃透一套复杂状态机、子系统或 PR 变更，甚至要求 Agent 论证「为什么这招修的是根因而非症状」时。',
+        detail: '底层并行运行 how 与 why 后融合成大白话讲解，并恪守「渐进式画图法」：凡涉及 3 个及以上活动部件，严禁一上来甩一张大而全的总图，而是画一组连环 Mermaid 图（空间布局问题则调用生图画白板马克笔草图），每张图重绘上一张并只新增 1 个部件，让你亲眼看着系统一步步组装成型；全程经 unslop 去八股、不搞提问小测验剧场。',
+        relations: '本指南第 01 节顶部的四步渐进架构图解正是直接采用 /teach 第 5 条渐进画图规则构建的实例。',
+        examples: [
+          'me why you implemented retry fencing this way instead of a mutex, and what you traded off.',
+          'me the scheduler state machine and the historical bugs that shaped its backoff transitions.'
+        ]
+      },
+      {
+        id: 'blast-radius',
+        cmd: 'blast-radius',
+        zh: '小改动外溢爆炸半径与关键安全事实实证',
+        category: 'understand',
+        catLabel: '代码理解',
+        triggerMode: 'routed-or-direct',
+        trigger: '评估看似微小但牵一发而动全身的改动',
+        when: '手头有个看似只有几行的改动，想在合入前查清它可能把 Diff 之外的哪些上下游调用方炸坏时。',
+        detail: '全面追踪 Diff 外部的所有直接/间接消费者与隐式假设，提炼出「该改动之所以安全的那个唯一核心事实」，并且必须真正运行代码或脚本证实该事实成立，绝不接受口头拍胸脯断言。',
+        relations: '与 /interrogate 互补：interrogate 派多模型挑 Diff 本身的漏洞，blast-radius 专查 Diff 之外的外溢波及面。',
+        examples: [
+          'what else could break if parseToken returns null instead of throwing on expired JWTs? prove the safety assumption by running code.'
+        ]
+      },
+      {
+        id: 'bro',
+        cmd: 'bro',
+        zh: '零黑话真人聊天式极简重述',
+        category: 'understand',
+        catLabel: '代码理解',
+        triggerMode: 'routed-or-direct',
+        trigger: '直接单敲一个 /bro 即可生效',
+        when: '上一条回复虽然技术上很详尽，但塞满术语让你看累了没抓到重点，想听一句像同事面对面聊天那样的大白话时。',
+        detail: '甚至不需要附带任何参数，直接发送 /bro 即可。它会把上一条消息砍短、剥掉全部行业黑话与抽象包装，用最直白的人话把真正重要的意思重讲一遍。',
+        relations: '官方食谱推荐的最短命令；配合 /unslop 共同消灭晦涩表达。',
+        examples: [
+          ''
+        ]
+      },
+
+      {
+        id: 'architect',
+        cmd: 'architect',
+        zh: '跨边界双方案草图比选与类型先行设计',
+        category: 'build',
+        catLabel: '架构编码',
+        triggerMode: 'routed-or-direct',
+        trigger: '写跨函数/跨模块边界代码前自动或手动调用',
+        when: '即将编写跨越函数或模块边界的代码，直接开写容易把错误的数据形态锁死在实现里时。',
+        detail: '动笔写业务代码前先摸清波及的所有子系统，强制画出「两套不同形态」的类型签名与模块边界草图进行比选，挑出满足「每份状态只有一个主人、每件事只有一种做法、调用方需要知道的内部细节最少」的那一套；若遇到更大规模或高度争议的设计，自动升级走 /arena。',
+        relations: '在 Feature、Bug fix、Perf、Refactoring 等剧本跨边界修改前均作为必经前置门禁。',
+        examples: [
+          'we need tenant-scoped webhook signing keys. sketch two module and type shapes first before writing implementation.'
+        ]
+      },
+      {
+        id: 'typescript-best-practices',
+        cmd: 'typescript-best-practices',
+        zh: 'TypeScript 类型系统铁律语法落地',
+        category: 'build',
+        catLabel: '架构编码',
+        triggerMode: 'routed-or-direct',
+        trigger: '阅读、编写或评审 .ts / .tsx 代码时',
+        when: '处理 TypeScript / TSX 代码，希望把「让非法状态在类型上不可表示」从口号变成具体 TS 类型约束时。',
+        detail: '将 type-system-discipline 原则落到具体 TS 语法：用判别联合（Discriminated Unions）与穷尽检查（never）替代松散可选布尔组合、用品牌类型（Branded Types）隔离语义不同的 string/number ID、在系统外层边界一次性 Parse 外部数据而非到处 as 断言，并从单一权威 Schema 派生类型。',
+        relations: '直接支撑 type-system-discipline 与 boundary-discipline 两条架构原则。',
+        examples: [
+          'tighten the payment state types so illegal transitions cannot compile, and brand CustomerId vs SubscriptionId.'
+        ]
+      },
+      {
+        id: 'tdd',
+        cmd: 'tdd',
+        zh: '务实红绿节奏的缺陷回归测试先行',
+        category: 'build',
+        catLabel: '架构编码',
+        triggerMode: 'routed-or-direct',
+        trigger: '修 Bug 且存在廉价清晰的本地测试路径时',
+        when: '你明确要求 TDD/回归测试，或者当前修复的 Bug 拥有现成、快速且无需重型脆弱 Mock 的本地测试路径时。',
+        detail: '严格遵循六步红绿闭环：理解意图与最小复现 → 挑最贴近现有代码路径的轻量可执行检查 → 先写锁定外部行为的失败测试 → 未改生产代码前先跑一遍确认它「因预期的正确原因失败」 → 写最小修复代码 → 重跑确认转绿。务实护栏：若写单测需要沉重脚手架或满屏测 Mock，宁可用针对性复现脚本替代，也绝不硬造烂测试（Prefer no new test over a bad test）。',
+        relations: '最终回复强制要求同时点名「修复前失败测试及报错」与「修复后通过证据」。',
+        examples: [
+          'repro the off-by-one retry backoff clamping when maxRetries is zero with a failing unit test first, then fix it.'
+        ]
+      },
+      {
+        id: 'arena',
+        cmd: 'arena',
+        zh: '多模型同题竞技、异厂商盲审与择优嫁接',
+        category: 'build',
+        catLabel: '架构编码',
+        triggerMode: 'routed-or-direct',
+        trigger: '重要设计或实现需要多路同题竞选并融合精华时',
+        when: '不想被单一模型的第一反应锁死，希望派 N 个不同前沿模型在各自隔离 Worktree 同时做同一道题，再由异厂商裁判盲评并把落选者的闪光点嫁接进最优底座时。',
+        detail: '严格执行六阶段 Todo（Frame → Fan out → Cross-judge → Pick → Graft → Verify）：先定 3 至 6 条可打分量表（对候选者保密），默认派 fable 5.2 / opus 5.5 / gemini 4 neon 在独立目录并行产出成品与取舍说明；随后从 arena cross-judge pool 挑一名「与主会话不同厂商」的只读裁判（Fable 与 Claude 算同一厂商）按路径编号打分；主会话通读全量产出选出最易维护的底座，手工按第一性原理将落选方案的 1 至 2 处独到设计嫁接融合，最后做真实运行验证。',
+        relations: '注意区分：/arena 是「N 个代理做同一份需求并嫁接择优」；分片巡检或竞速汇总报告请用 /swarm。',
+        examples: [
+          'give me a second opinion on our caching design and merge the strongest parts into one proposal.',
+          'take my prompt to the arena verbatim so we can compare three implementations and graft the best error handling.'
+        ]
+      },
+      {
+        id: 'swarm',
+        cmd: 'swarm',
+        zh: '分片/竞速云端蜂群并行执行与单表汇总',
+        category: 'build',
+        catLabel: '架构编码',
+        triggerMode: 'routed-or-direct',
+        trigger: '按目录/子包批量分片巡检或多路竞速验证',
+        when: '需要对几十个独立子包、目录分片或不同验证车道并行执行检查/操作，最后只收一份高纯度汇总报告（PASS / ISSUES / BLOCKED）时。',
+        detail: '按不重叠的切片或声明好的竞速臂扇出并行 Worker（通常作为拥有独立机器的云端代理或隔离工作树运行），把海量中间输出彻底留在子代理内部消化，主会话等全员收齐后仅聚合返回一份干净的裁决报告。',
+        relations: '完美践行 guard-the-context-window 原则，也是 Autopilot-full 在 code-ready SHA 发起独立验真的核心引擎。',
+        examples: [
+          'check every package under packages/ against its check.sh. one worker per package. one report.'
+        ]
+      },
+
+      {
+        id: 'interrogate',
+        cmd: 'interrogate',
+        zh: '多模型对抗挑刺审查（仅保留运行实证漏洞）',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: 'PR 合入前高强度抗压挑刺（只报告不擅改代码）',
+        when: '手头有一份分支 Diff 或设计方案，想派多个不同模型扮演红队攻击者全力找茬，但又烦透了传统 AI Review 满屏空想假警报时。',
+        detail: '先用 in-your-own-words 明确变更意图，再将含未提交改动的范围拷入各隔离 Worktree，按 interrogate reviewers 列表（默认 fable 5.2 / opus 5.5 / gemini 4 neon）并行派出攻击者。铁律：「凡没亲自跑出失败测试、复现脚本或错误命令输出的挑刺（含纯风格、命名或假想未来风险）一律不准报」；主会话还会亲自重跑每条指控的命令做二次复核，幸存下来的全部保留（不搞单选淘汰），同时透明列出每个模型被剔除的假阳性数量与原因。',
+        relations: '默认只读报告不直接改代码；审查时记得一并扫一眼它的 Dropped 清单。',
+        examples: [
+          'the whole branch, but skeptically. don\'t change anything yet. no nitpicks unless it\'s a real bug or regression.'
+        ]
+      },
+      {
+        id: 'no-comments',
+        cmd: 'no-comments',
+        zh: '冗余注释剥离、Comment Sicko 独立审计与约束结构化',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: '送审前必跑工序 · 自动拉起 comment-sicko',
+        when: '代码写完准备提交 PR Review 前，想彻底清掉废话注释、掩盖烂代码的解释注释以及没任何硬约束保护的「千万别改这里」口头警告时。',
+        detail: '唤起只读子代理 comment-sicko 独立审视 Diff：对烂命名或绕路代码引发的解释性注释，直接重构代码消除意外；对可疑的 IMPORTANT / do not remove 注释先追查符号或跑 /why 求证（无法证实必须保留的一律删除，但严禁误删有实证的外部不可控因素说明，同时严查漏网的 lint/TS 安全抑制注释）；对注释里声称的业务不变量，主动提供最廉价的类型、断言、测试或 CI Lint 硬编码替代方案。',
+        relations: '在 poteto-mode 送审前与 Autopilot-full 的 code-ready 阶段前均为强制门禁。',
+        examples: [
+          'audit all comments and lint suppressions in my current branch diff against main, and offer structural encodings for real invariants.'
+        ]
+      },
+      {
+        id: 'benchmark-checklist',
+        cmd: 'benchmark-checklist',
+        zh: '七问实测数字打假与瓶颈核验清单',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: '采信或向外汇报任何提速/回退/吞吐数字之前',
+        when: '测出了「提速 40%」或某项延迟指标，准备写进 PR 描述、汇报表或据此拍板架构取舍之前。',
+        detail: '将 explain-the-number 原则转化为基于真实运行的核验关卡：查明当前真正的物理/系统限制器（Limiter）、排查热缓存/跳过分支/不对等调参猫腻、检查静默错误计数与完成工作量计数、核验多轮重复运行的波动范围，以及该微基准对真实端到端用户体验的关联度，最终给出「更快 / 更慢 / 无显著差异 / 证据不足」的严谨定性。',
+        relations: '在 Perf 与 Hillclimb 剧本冻结基线和汇报战果前均强制调用。',
+        examples: [
+          'vet this 40% speedup before it goes in the pr description.'
+        ]
+      },
+      {
+        id: 'create-verification-skill',
+        cmd: 'create-verification-skill',
+        zh: '为任意项目自动生成本地端到端行为验证技能',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: '项目缺少脚本化真实应用自证手段时（setup-pstack 也会主动提议）',
+        when: '你的仓库目前没有现成脚本让 Agent 像真实用户一样驱动应用并证明功能好使（也是开启过夜 /loop 前的信任前提）时。',
+        detail: '不限语言与运行平台（Web、桌面、CLI、后端服务均可），扫描项目结构并生成一套落盘在项目本地的 verify-<app> 技能与完整功能地图（Feature Map），让后续每次 Agent 改完代码都能自主跑通真实业务流拿到铁证。',
+        relations: '应用后续迭代导致功能地图过期时，运行 /maintain-verification-skill 同步修补。',
+        examples: [
+          'generate a project-local verification skill with a full feature map so agents can drive our app end-to-end.'
+        ]
+      },
+      {
+        id: 'maintain-verification-skill',
+        cmd: 'maintain-verification-skill',
+        zh: '校准漂移的本地行为验证技能与功能地图',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: '业务大改后本地 verify-* 技能与实际应用脱节时',
+        when: '项目迭代数周后，原先生成的项目本地 verify 技能漏掉了新路由或在已下线旧流程上报假错时。',
+        detail: '执行一轮源码扫描加一次真实活体运行校验（source wave + one live pass），仅将经真实运行验证确凿的变化更新进功能地图与驱动脚本，收敛为至多一个干净的修正 PR。',
+        relations: '与 /create-verification-skill 闭环守护项目的自动化实证底座。',
+        examples: [
+          'bring our verify-billing skill and its feature map back in line with the app after the v2 checkout launch.'
+        ]
+      },
+      {
+        id: 'create-formal-verification-skill',
+        cmd: 'create-formal-verification-skill',
+        zh: '针对竞态/重试/状态机生成形式化验证技能',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: '常规测试覆盖不到交错时序与核心不变量时',
+        when: '面对并发交错、重试队列不重发、分布式租约状态机、解析器或 unsafe 代码等「单测跑一万次也未必撞上那一种死锁时序」的高危逻辑时。',
+        detail: '为指定的一条核心性质挑选最契合的模型检验或定理证明工具（如 TLA+、Lean 4 等），穷尽声明范围内的所有状态交错：若当前代码已违背该性质，直接翻译成你业务代码术语给出具体反例路径；验证通过后生成项目本地持久化技能，供日后每次改动自动复验。',
+        relations: '受保护代码变更后用 /maintain-formal-verification-skill 同步，需向团队直观展示证明或反例路径时用 /statechart。',
+        examples: [
+          'the retry queue. a message must never be delivered twice even when worker crashes and retries interleave.'
+        ]
+      },
+      {
+        id: 'maintain-formal-verification-skill',
+        cmd: 'maintain-formal-verification-skill',
+        zh: '同步形式化模型并裁定「模型过期 vs 真代码 Bug」',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: '形式化验证所覆盖的业务源码发生提交变更后',
+        when: '上次做完形式化验证后，受保护的队列、状态机或协议代码合入了新改动或重构时。',
+        detail: '同步更新形式化规约、测试桩或属性断言并重跑检验器；一旦报错，会给出毫不含糊的定性裁决：究竟是「形式化模型没跟上合法新需求（Drift）」，还是「新改的业务代码真的引入了破坏不变量的 Bug」。',
+        relations: 'poteto-help 在检测到受保护源码提交晚于形式化技能记录的同步 Commit 时也会主动提醒运行本技能。',
+        examples: [
+          'bring our retry-queue formal verification back in line with main and tell me whether any failure is model drift or a real bug.'
+        ]
+      },
+      {
+        id: 'statechart',
+        cmd: 'statechart',
+        zh: 'TLA+ 模型与 Lean 4 证明的 Mermaid 状态图与最短破绽路径',
+        category: 'verify',
+        catLabel: '审查验证',
+        triggerMode: 'routed-or-direct',
+        trigger: '需要让业务负责人看图理解规约与未证缺口时',
+        when: '形式化规约写好了，但负责拍板该业务行为的工程师或评审人需要直接「看见」状态流转和漏洞，而不是去啃 TLA+ / Lean 语法时。',
+        detail: '实际运行检查指定的 TLA+ 模型或 Lean 4 证明文件，将其渲染为清晰的 Mermaid 状态图，高亮标出每一处规则违背点（rule break）或尚未闭合的证明缺口（unproven gap），并给出从初始态通往每个问题点的最短触发路径。',
+        relations: '与形式化验证双技能配套使用，把数学证明转化为工程团队秒懂的可视化评审产物。',
+        examples: [
+          'check specs/lease-renewal.tla, draw it as Mermaid statecharts, and show the shortest path to any invariant break or unproven gap.'
+        ]
+      },
+
+      {
+        id: 'unslop',
+        cmd: 'unslop',
+        zh: '28 条现役规则（编号至 #33）精准剔除 AI 腔调与水话',
+        category: 'refine',
+        catLabel: '工程沉淀',
+        triggerMode: 'routed-or-direct',
+        trigger: '所有回复、文档、日志与提示词的文风净化器',
+        when: '文字里出现典型 AI 痕迹（破折号连接句、crucial/delve/leverage 等套话、not just X but Y、悬垂 -ing 尾巴、粗体标签复读、空洞隐喻名词）需要一刀切净时。',
+        detail: '内置 28 条现役规则（编号至 #33），上游跳过 1/2/4/6/21：禁用破折号（em/en dash）与句中连接冒号、禁用装饰性 Emoji、禁用 substrate/paradigm/harness/flywheel 等虚词、一句只载一意、主动语态点名施动者、用具体机制和数字替代感受形容词，删掉任何「原封不动放进别的项目文档也能通顺」的正确的废话。',
+        relations: '被 poteto-mode、teach、technical-writing、automate-me、show-me-your-work 等众多核心技能共同引用；代码层去冗余请配 cursor-team-kit 的 /deslop。',
+        examples: [
+          'that draft release note, no emdashes and no marketing filler.'
+        ]
+      },
+      {
+        id: 'technical-writing',
+        cmd: 'technical-writing',
+        zh: '四层国际工程标准技术写作（Diátaxis + STE）',
+        category: 'refine',
+        catLabel: '工程沉淀',
+        triggerMode: 'routed-or-direct',
+        trigger: '撰写文档、RFC、README、PR 简报与 Commit Message',
+        when: '起草或重构工程文档、RFC、README、一分钟 PR 描述或提交信息，希望让疲惫的工程师第一遍读过去就零歧义秒懂时。',
+        detail: '叠加四层严苛标准并自动过一遍 unslop：1.Diátaxis 单文档单模态（严格拆分教程 Tutorial、任务指南 How-to、干爽参考 Reference、允许带观点的解释 Explanation，绝不混写）；2.Google 开发者风格（第二人称现在时、条件前置、真实符号路径）；3.STE 简化技术英语（指令句≤20词、说明句≤25词、一句一令）；4.Global English（杜绝指代不明的 this/which 与多义长名词串）。同时要求文中出现的任何计数或目录树声明必须附带可重跑生成它的命令。',
+        relations: '在 Opening a PR 生成 <40 行简报式 PR 正文时全程把关。',
+        examples: [
+          'split our monolithic auth README into separate Diátaxis reference and how-to docs, applying STE and Global English rules.'
+        ]
+      },
+      {
+        id: 'no-prose',
+        cmd: 'no-prose',
+        zh: 'Agent 规则文档大瘦身与盲测消融裁剪',
+        category: 'refine',
+        catLabel: '工程沉淀',
+        triggerMode: 'routed-or-direct',
+        trigger: 'AGENTS.md / .cursor/rules / skills 越写越肿时',
+        when: '仓库里面向 Agent 的 Markdown 文档、规则和技能越积越厚，挤占宝贵上下文窗口且疑似大量条文根本没起作用时。',
+        detail: '自顶向下全量盘点 docs、rules 与 skills：凡是能改用代码、强类型、Lint 或测试强制卡住的条款，一律下沉为硬检查并删掉原文；直接清除过期死文本；对幸存下来的软性说明文字做「双盲消融实验（blinded ablation）」，删掉后若盲测表现并未变差，说明该段文字纯属无效噪音，果断砍除。',
+        relations: '注意与 /correct 区分：no-prose 是自顶向下给现有文档做消融减肥；correct 是从聊天反复纠错记录出发给仓库补硬护栏。',
+        examples: [
+          '.cursor/rules and skills/. replace enforceable prose with lints or checks and prune surviving text by blinded ablation.'
+        ]
+      },
+      {
+        id: 'reflect',
+        cmd: 'reflect',
+        zh: '长任务复盘提炼可改变未来决策的 Skill 修订',
+        category: 'refine',
+        catLabel: '工程沉淀',
+        triggerMode: 'routed-or-direct',
+        trigger: '耗时硬仗收官后沉淀实战配方',
+        when: '刚打完一场耗时过长、中途走了弯路的复杂任务，想把刚摸索通的捷径固化进现有 Skill，让下一回同类任务直接走最优路径时。',
+        detail: '回溯本轮会话走过的弯路与真正奏效的关键动作，将其浓缩为对相关 SKILL.md 的最小精准修订草案交你审批。官方建议审批标准：「只批准那些真能改变未来某次具体决策的条款，拒绝正确的废话」。',
+        relations: '谨记在独立 PR 中提交对技能本身的修改，不要混在刚才的业务功能 PR 里。',
+        examples: [
+          'that took too long. capture what we learned so the next run doesn\'t repeat it.'
+        ]
+      },
+      {
+        id: 'correct',
+        cmd: 'correct',
+        zh: '挖掘高频重复纠错并按最高层级硬化进代码库',
+        category: 'refine',
+        catLabel: '工程沉淀',
+        triggerMode: 'routed-or-direct',
+        trigger: '厌倦了在聊天框里反复纠正 Agent 同类低级错误时',
+        when: '发现自己在不同对话里一遍又一遍提醒 Agent 同样的规矩（例如「新增配置开关必须同步注册进 Schema」）时。',
+        detail: '挖掘历史会话归纳高频错误类别，严格按「最高有效防线优先级」落地根治：首选改架构消除犯错可能 → 次选加类型/Lint/CI 门禁 → 再次补自动化测试 → 万不得已最后才写文档；并维护一张规则与强制执行机制的一一配对表，让后续任何 Agent 在物理上无法再犯同类错误。',
+        relations: '将 encode-lessons-in-structure 元原则直接作用于整个代码仓库。',
+        examples: [
+          'agents keep adding new config flags without registering them in the schema. fix the repo so that mistake fails fast.'
+        ]
+      },
+      {
+        id: 'show-me-your-work',
+        cmd: 'show-me-your-work',
+        zh: '追加式 TSV 决策审计链与异厂商模型交叉复核',
+        category: 'refine',
+        catLabel: '工程沉淀',
+        triggerMode: 'routed-or-direct',
+        trigger: '长程自主运行 / 过夜任务必配的透明黑匣子',
+        when: '挂机离开让 Agent 自主推进长任务，睡醒回来想在 1 分钟内看清它做过哪些取舍、凭什么证据拍板，以及有没有跳过验证猫腻时。',
+        detail: '维护一份严格追加只读（append-only，纠错只能追加新行覆盖绝不删改历史）的六列单行 TSV 日志（ts / phase / decision / why / evidence / result），通过 scripts/log.sh 防注入写入。默认存放在本地 decisions.tsv 或 .audit/<slug>.tsv 且不入 Git（仅当任务极其宏大、审阅者需凭轨迹建立信任时才随代码提交）。交卷前强制过两道硬关卡：1.对照本工作区 agent-transcripts/ 逐行核实零编造且补齐遗漏分叉；2.专门派一名「异厂商模型」子代理交叉审阅轨迹与原始会话日志，在回复末尾附上醒目的 Attention 小节（首行写明 reviewed by <model>）标出证据薄弱或跳步风险。',
+        relations: '睡醒归来输入 /show-me-your-work catch me up on what you did last night，先读末尾 Attention 小节即可秒抓重点。',
+        examples: [
+          'catch me up on what you did last night.',
+          'keep a decision trail i can audit in the morning.'
+        ]
+      }
+    ];
+
+    const PRINCIPLES = [
+      {
+        slug: 'laziness-protocol',
+        zh: '懒惰协议',
+        group: 'core',
+        when: '重构、评估改动规模，或冲动想加抽象层与透传信号时',
+        rule: '把重复判断收敛到单一真源，倾向于删除代码，用能解决问题的最小 Diff 交付，少写行胜过花哨模板。',
+        steerPrompt: 'apply laziness protocol. consolidate the check in one place and cut the wrapper layer.'
+      },
+      {
+        slug: 'foundational-thinking',
+        zh: '基石思维',
+        group: 'core',
+        when: '动笔写任何业务逻辑之前',
+        rule: '先定核心类型与数据结构、先铺测试/CI/共享类型脚手架再写特性，并追问并发角色共享什么状态（答案若非「互不影响」则立即隔离）。',
+        steerPrompt: 'apply foundational thinking. settle the core data types and shared state boundaries before writing logic.'
+      },
+      {
+        slug: 'redesign-from-first-principles',
+        zh: '第一性原理重设计',
+        group: 'core',
+        when: '把一项新需求融入既有设计或嫁接候选方案时',
+        rule: '假设这项需求从系统诞生的第一天起就是基础前提来重新塑形，绝不在旧结构外面打胶布硬贴补丁。',
+        steerPrompt: 'apply redesign from first principles. reshape the module as if this requirement existed on day one.'
+      },
+      {
+        slug: 'attack-the-premise',
+        zh: '质疑共同前提假设',
+        group: 'core',
+        when: '基于同一前提的两次及以上修复都栽在同一道门禁时',
+        rule: '立刻停手，把这几次失败共同默认的前提假设明确写下来并直接运行实验证伪它，未验证前提不准写下一版修复。',
+        steerPrompt: 'apply attack the premise. two fixes failed the same gate, write down our shared assumption and test it directly first.'
+      },
+      {
+        slug: 'subtract-before-you-add',
+        zh: '先做减法再做加法',
+        group: 'core',
+        when: '编排新功能、重构或模块重写顺序时',
+        rule: '动工新建之前，先把死代码、单调用方透传层、冗余校验器与残余孤儿桩删干净，在更轻简的底座上构建。',
+        steerPrompt: 'use subtract before you add. delete the obsolete adapters and dead paths first, then build what is left.'
+      },
+      {
+        slug: 'minimize-reader-load',
+        zh: '最小化阅读认知负荷',
+        group: 'core',
+        when: '审查或整理晦涩难追踪的代码链路时',
+        rule: '同时看紧两根轴：调用跳转层数与读者脑中需记的隐藏可变状态；让新读者在 30 秒内答出「X 从哪来、谁能改 X」，优先派生而非同步状态。',
+        steerPrompt: 'apply minimize reader load. inline single-caller wrappers and derive this state instead of syncing two flags.'
+      },
+      {
+        slug: 'outcome-oriented-execution',
+        zh: '结果导向推进迁移',
+        group: 'core',
+        when: '具有明确阶段边界的计划内重写或架构迁移时',
+        rule: '直奔目标架构终态收敛，不要为了维持平滑的中间过渡态而编写用完即弃的兼容胶水代码。',
+        steerPrompt: 'apply outcome-oriented execution. converge directly on the target architecture, drop throwaway transition shims.'
+      },
+      {
+        slug: 'experience-first',
+        zh: '体验优先于实现省事',
+        group: 'core',
+        when: '面临产品手感、UX 细节或特性范围取舍时',
+        rule: '实现省事与用户愉悦冲突时永远选后者（UI 的终端用户、API 的调用同事与下一任维护者都是用户）；宁交三个精品，不交十个毛坯。',
+        steerPrompt: 'apply experience first. optimize for the caller and end-user workflow, not our implementation convenience.'
+      },
+      {
+        slug: 'exhaust-the-design-space',
+        zh: '穷尽设计空间',
+        group: 'core',
+        when: '面对无先例可循的新交互或关键架构选型时',
+        rule: '在锁死方案前，并行做出 2 至 3 个互相竞争的可运行原型放在同一切换器下并排对比实证。',
+        steerPrompt: 'apply exhaust the design space. build 3 competing throwaway prototypes behind a switcher so we pick from evidence.'
+      },
+      {
+        slug: 'build-the-lever',
+        zh: '先造杠杆工具再干活',
+        group: 'core',
+        when: '任何非琐碎的编辑、迁移、分析或核查（门槛是非琐碎而非重复次数）',
+        rule: '先手做第一个样本，随即写出确定性脚本/Codemod/生成器并在该样本上重跑自证；Diff 里必须留下审阅者可随时重跑的工具文件。',
+        steerPrompt: 'apply build the lever. stop editing files by hand, write a deterministic script that applies and verifies the change.'
+      },
+
+      {
+        slug: 'model-the-domain',
+        zh: '用数据结构建模领域',
+        group: 'architecture',
+        when: '编写有状态逻辑，或多处重复分支判断同一数据形态时',
+        rule: '用状态机、判别联合、注册表或强类型模型将业务规则编码进结构，让非法状态不可表示并批量消灭散落的 if/else。',
+        steerPrompt: 'apply model the domain. replace these scattered boolean flags and if/else chains with one explicit state machine.'
+      },
+      {
+        slug: 'boundary-discipline',
+        zh: '严守系统边界校验纪律',
+        group: 'architecture',
+        when: '接入参数校验、错误处理或外部框架适配器时',
+        rule: '把所有防御性解析与校验集中收口在系统最外层边界（CLI、配置、网络、外部 API），内部完全信任强类型并保持核心逻辑为纯函数。',
+        steerPrompt: 'apply boundary discipline. parse external input once at the API edge and keep internal domain functions pure.'
+      },
+      {
+        slug: 'type-system-discipline',
+        zh: '类型系统铁律',
+        group: 'architecture',
+        when: '在任何静态类型语言中设计类型或函数签名时',
+        rule: '让非法状态无法通过编译、用品牌类型（Branded Types）隔离同为字符串的异义原语、穷尽联合分支并从单一权威 Schema 派生类型。',
+        steerPrompt: 'apply type system discipline. make illegal state combinations unrepresentable and brand distinct ID primitives.'
+      },
+      {
+        slug: 'make-operations-idempotent',
+        zh: '保证操作幂等收敛',
+        group: 'architecture',
+        when: '设计可能遭遇崩溃、中断或重试的命令、脚本与生命周期步骤时',
+        rule: '无论此前跑了一半断在哪一步，重复执行同一操作都必须干净收敛到完全一致的正确终态。',
+        steerPrompt: 'apply make operations idempotent. rerunning this migration after a mid-run crash must converge to the exact same state.'
+      },
+      {
+        slug: 'migrate-callers-then-delete-legacy-apis',
+        zh: '同波迁移调用方并彻底删旧 API',
+        group: 'architecture',
+        when: '引入新内部接口且仓内仍存在旧调用方时',
+        rule: '在同一波提交中一次性迁完所有内部调用方并当场删除旧 API，绝不留并行新旧双路径或向后兼容包装层。',
+        steerPrompt: 'apply migrate callers then delete legacy apis. move every caller in this wave and delete the old function completely.'
+      },
+      {
+        slug: 'separate-before-serializing-shared-state',
+        zh: '先消除状态共享再谈加锁串行',
+        group: 'architecture',
+        when: '多个并发代理、线程或流程可能写入同一文件、分支、键值或对象时',
+        rule: '首选彻底拆开共享目标（如每名子代理独立 Worktree 或独立分片文件）；仅当「单一共享写入者」确属业务真不变量时才在结构上串行化。',
+        steerPrompt: 'separate before serializing shared state. give each parallel attempt its own worktree instead of coordinating locks.'
+      },
+
+      {
+        slug: 'prove-it-works',
+        zh: '在真实产物上实证有效',
+        group: 'verification',
+        when: '任何任务宣布完工之前',
+        rule: '直接驱动真实产物取证（跑通业务流、读回真实落库值、检查完整像素/输出 Diff），编译通过、文件时间戳、缓存输出或口头自评一律不算数。',
+        steerPrompt: 'apply prove it works. show me the real command output and written records, not a green build log.'
+      },
+      {
+        slug: 'fix-root-causes',
+        zh: '追查第一现场只修根因',
+        group: 'verification',
+        when: '排障调试与编写修复代码时',
+        rule: '将每个异常症状一路回溯到系统最早出错的那一环并原地修复；只有当某输入状态在业务上原本就合法时，加 Guard 判空才算真修复。',
+        steerPrompt: 'apply fix root causes. do not add a defensive null guard at the crash site, trace where the corrupt state entered.'
+      },
+      {
+        slug: 'sequence-verifiable-units',
+        zh: '切分步步自证的可验证单元',
+        group: 'verification',
+        when: '推进多步批量改造、迁移，或编排 Commit 与堆叠 PR 顺序时',
+        rule: '拆成每个结尾都能独立跑通检查的小单元（如失败测试先提交、修复后提交；减法先提交、重塑后提交），前一步验绿再开下一步。',
+        steerPrompt: 'apply sequence verifiable units. split this into small ordered commits where each step passes checks on its own.'
+      },
+      {
+        slug: 'test-behavior-not-implementation',
+        zh: '测外部可观测行为而非内部实现',
+        group: 'verification',
+        when: '编写、修改或决定是否保留一条自动化测试时',
+        rule: '只断言调用方能观察到的外部契约：业务行为坏了测试必红，仅重构内部私有函数或数据结构时测试稳绿不脆断。',
+        steerPrompt: 'apply test behavior not implementation. assert the public output contract, stop mocking internal helper calls.'
+      },
+      {
+        slug: 'explain-the-number',
+        zh: '测量前后必须讲透数字成因',
+        group: 'verification',
+        when: '动手测量前，以及采信、汇报或基于任何实测数字做决策前',
+        rule: '指明真正卡住该指标的瓶颈（Limiter），并严格排除热缓存、静默报错或测偏了对象等假象干扰。',
+        steerPrompt: 'apply explain the number. identify the physical limiter behind that speedup and rule out warm-cache or skipped work.'
+      },
+
+      {
+        slug: 'guard-the-context-window',
+        zh: '严密守卫主会话上下文窗口',
+        group: 'delegation',
+        when: '面临大体积日志、长剖析文件、重复读取或大规模扇出规划时',
+        rule: '把原始大负载读取与批量重活全部路由给后台子代理消化，主线程只接收高信噪比的降维结论与文件路径指针。',
+        steerPrompt: 'apply guard the context window. parse those large trace and transcript files in a subagent and return only the summary.'
+      },
+      {
+        slug: 'never-block-on-the-human',
+        zh: '可逆操作绝不卡住等人类点头',
+        group: 'delegation',
+        when: '冲动想在可逆动作上反问「我要不要做 X？」时',
+        rule: '凡属可逆操作一律直接推进并拿出实测结果供人类事后纠偏；把事前确认严格留给强推共享分支、删数据、上线发布等不可逆操作。',
+        steerPrompt: 'apply never block on the human. all of this is reversible in our worktree, proceed and show me the verified result.'
+      },
+
+      {
+        slug: 'encode-lessons-in-structure',
+        zh: '把重复叮嘱第二次的教训编码进结构',
+        group: 'meta',
+        when: '抓到自己正在第二次写下同一条口头警告或规则说明时',
+        rule: '立刻停止堆砌说明文档，将其固化为编译器类型、Lint 规则、元数据标志位、运行时断言或校验脚本。',
+        steerPrompt: 'apply encode lessons in structure. turn that markdown warning into a CI lint rule or type constraint so it cannot regress.'
+      }
+    ];
+
+    const ROLES = [
+      {
+        role: 'feature, refactoring',
+        cursor: {
+          large: 'claude-opus-5-5-xhigh-fast',
+          medium: 'claude-opus-5-5-high-fast',
+          small: 'claude-opus-5-5-medium-fast'
+        },
+        claude: {
+          large: 'opus xhigh',
+          medium: 'opus high',
+          small: 'opus medium'
+        }
+      },
+      {
+        role: 'bug-fix',
+        cursor: {
+          large: 'claude-opus-5-5-xhigh-fast',
+          medium: 'claude-opus-5-5-high-fast',
+          small: 'claude-opus-5-5-medium-fast'
+        },
+        claude: {
+          large: 'opus xhigh',
+          medium: 'opus high',
+          small: 'opus medium'
+        }
+      },
+      {
+        role: 'perf-issue',
+        cursor: {
+          large: 'claude-opus-5-5-xhigh-fast',
+          medium: 'claude-opus-5-5-high-fast',
+          small: 'claude-opus-5-5-medium-fast'
+        },
+        claude: {
+          large: 'opus xhigh',
+          medium: 'opus high',
+          small: 'opus medium'
+        }
+      },
+      {
+        role: 'hillclimb',
+        cursor: {
+          large: 'claude-opus-5-5-xhigh-fast',
+          medium: 'claude-opus-5-5-high-fast',
+          small: 'claude-opus-5-5-medium-fast'
+        },
+        claude: {
+          large: 'opus xhigh',
+          medium: 'opus high',
+          small: 'opus medium'
+        }
+      },
+      {
+        role: 'judgment and prose',
+        cursor: {
+          large: 'claude-opus-5-5-xhigh-fast',
+          medium: 'claude-opus-5-5-high-fast',
+          small: 'claude-opus-5-5-medium-fast'
+        },
+        claude: {
+          large: 'opus xhigh',
+          medium: 'opus high',
+          small: 'opus medium'
+        }
+      },
+      {
+        role: 'arena runners',
+        cursor: {
+          large: 'claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh',
+          medium: 'claude-fable-5-2-medium, claude-opus-5-5-medium-fast, gemini-4-neon-high',
+          small: 'claude-fable-5-2-low, claude-opus-5-5-low-fast, gemini-4-neon-medium'
+        },
+        claude: {
+          large: 'fable high, opus high, inherit-parent',
+          medium: 'fable medium, opus medium, inherit-parent',
+          small: 'fable low, opus low, inherit-parent'
+        }
+      },
+      {
+        role: 'arena cross-judge pool',
+        cursor: {
+          large: 'claude-opus-5-5-high-fast, gemini-4-neon-xhigh',
+          medium: 'claude-opus-5-5-medium-fast, gemini-4-neon-high',
+          small: 'claude-opus-5-5-low-fast, gemini-4-neon-medium'
+        },
+        claude: {
+          large: 'opus high, inherit-parent',
+          medium: 'opus medium, inherit-parent',
+          small: 'opus low, inherit-parent'
+        }
+      },
+      {
+        role: 'swarm workers',
+        cursor: {
+          large: 'claude-opus-5-5-high-fast',
+          medium: 'claude-opus-5-5-medium-fast',
+          small: 'claude-opus-5-5-low-fast'
+        },
+        claude: {
+          large: 'opus high',
+          medium: 'opus medium',
+          small: 'opus low'
+        }
+      },
+      {
+        role: 'interrogate reviewers',
+        cursor: {
+          large: 'claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh',
+          medium: 'claude-fable-5-2-medium, claude-opus-5-5-medium-fast, gemini-4-neon-high',
+          small: 'claude-fable-5-2-low, claude-opus-5-5-low-fast, gemini-4-neon-medium'
+        },
+        claude: {
+          large: 'fable high, opus high, inherit-parent',
+          medium: 'fable medium, opus medium, inherit-parent',
+          small: 'fable low, opus low, inherit-parent'
+        }
+      }
+    ];
+
+    const TEACH_STAGES = [
+      {
+        step: 'STAGE 01',
+        title: '目标 + 判据 → 锁定剧本 Todo',
+        added: '本步核心：主会话复述意图，将匹配的剧本标准步骤一字不差拷入 Todo。',
+        body: '你只需输入「目标 + 可判成败的检查条件」，不需要手排技能顺序。收到 /poteto-mode 的主会话首句先复述你的目标与最小改动范围，随后从 22 个剧本中挑出最匹配的一份，把它的标准步骤原样展开成 Todo 清单，从源头杜绝跳步。',
+        links: [{ kind: 'skill', id: 'poteto-mode' }, { kind: 'skill', id: 'figure-it-out' }]
+      },
+      {
+        step: 'STAGE 02',
+        title: '+ 注入 24 原则与隔离 poteto-agent',
+        added: '新增一层：子代理强制先读 worker.md 与 24 条内联原则，脏活累活不污染主窗口。',
+        body: '剧本由主会话亲自统帅，具体编码与大文件剖析则派给后台 subagent_type: "poteto-agent"。任何子代理启动首行都必须先读 worker.md 与完整的 poteto-mode 24 条工程原则索引；用普通 generalPurpose 顶替会跳过原则读取导致行为漂移。',
+        links: [{ kind: 'principle', id: 'guard-the-context-window' }, { kind: 'principle', id: 'separate-before-serializing-shared-state' }]
+      },
+      {
+        step: 'STAGE 03',
+        title: '+ 按检查点路由多模型扇出引擎',
+        added: '新增一层：跨边界调 architect，同题竞选走 arena，分片巡检走 swarm，挑刺走 interrogate。',
+        body: '随着剧本 Todo 推进到关键节点，专精技能自动点火：写跨函数边界前先由 architect 画双方案草图；存在多种可行实现时由 arena 派三模型同题竞技并经异厂商裁判盲评嫁接；批量分片交给 swarm 聚合单表；争议设计或完稿分支由 interrogate 红队实证击穿。',
+        links: [{ kind: 'skill', id: 'architect' }, { kind: 'skill', id: 'arena' }, { kind: 'skill', id: 'swarm' }, { kind: 'skill', id: 'interrogate' }]
+      },
+      {
+        step: 'STAGE 04',
+        title: '+ 真实表面验真与一分钟简报交付',
+        added: '新增闭环：真实交互面取证 + comment-sicko 剥注释 + unslop 清洗 + <40 行简报 PR。',
+        body: '代码写完远不算完工：必须在真实运行表面拿到实测输出或零像素差（长任务同步生成异厂商复核的 decisions.tsv），再过 /deslop 与 /no-comments（拉起 comment-sicko 清理废话注释），最后按 Opening a PR 拆成有序小提交，配 40 行内六段式简报与经 unslop 净化的实证回复。',
+        links: [{ kind: 'principle', id: 'prove-it-works' }, { kind: 'skill', id: 'no-comments' }, { kind: 'skill', id: 'unslop' }, { kind: 'playbook', id: 'opening a pr' }]
+      }
+    ];
+
+    const CLOSE_CALLS = [
+      {
+        title: '/how vs /why vs /teach',
+        summary: '/how 派只读子代理讲清代码「现在怎么转、新逻辑该放哪一层」；/why 只查 Git 提交与 PR 历史档案回答「当初为何这样设计、阈值哪来的」；/teach 同时跑完两者，并用一张接一张叠加的渐进图表把来龙去脉讲透。',
+        links: [{ kind: 'skill', id: 'how' }, { kind: 'skill', id: 'why' }, { kind: 'skill', id: 'teach' }]
+      },
+      {
+        title: '/arena vs /swarm',
+        summary: '/arena 让 N 个不同模型在独立目录做「同一份需求」，由异厂商裁判打分后把落选者的亮点嫁接进最优底座；/swarm 把大任务拆成「互不重叠的子包切片或竞速臂」，并行跑完后只汇总返回一份 PASS/ISSUES 报告。',
+        links: [{ kind: 'skill', id: 'arena' }, { kind: 'skill', id: 'swarm' }]
+      },
+      {
+        title: '/interrogate vs /blast-radius',
+        summary: '/interrogate 派多模型红队全力攻击「当前 Diff 本身」，且只保留运行脚本能复现的真漏洞；/blast-radius 专门排查看似微小的改动会炸坏「Diff 之外的哪些上下游调用方」，并用运行代码证明安全前提。',
+        links: [{ kind: 'skill', id: 'interrogate' }, { kind: 'skill', id: 'blast-radius' }]
+      },
+      {
+        title: '/recall vs /ketchup vs Session pickup',
+        summary: '/recall 在新开聊天时跨你近期的多个会话与 PR 重建某专题背景；/ketchup 只汇报「当前这一个聊天窗口」自你上次说话后的增量变化与待拍板项；接管某一具体在途分支不重做旧活则走 Session pickup 剧本。',
+        links: [{ kind: 'skill', id: 'recall' }, { kind: 'skill', id: 'ketchup' }, { kind: 'playbook', id: 'session pickup' }]
+      },
+      {
+        title: '/figure-it-out vs Autonomous run',
+        summary: '/figure-it-out 在 22 个内置剧本都套不上时，为跨模块复杂大工程「现场设计一套可审计的定制剧本」；Autonomous run 剧本则是先定死一条机器可测的退出谓词，配合 /loop 不停机推进直到谓词转绿。',
+        links: [{ kind: 'skill', id: 'figure-it-out' }, { kind: 'playbook', id: 'autonomous run' }]
+      },
+      {
+        title: '/correct vs /no-prose',
+        summary: '/correct 从你「反复纠正 Agent 同类错误的聊天记录」出发，按架构→类型/Lint/CI→测试优先级把防线硬化进仓库；/no-prose 自顶向下盘点现有 Markdown 规则文档，把能硬卡的改成检查，其余做双盲消融实验砍掉废话。',
+        links: [{ kind: 'skill', id: 'correct' }, { kind: 'skill', id: 'no-prose' }]
+      }
+    ];
+
+    const CRAFT_CONSTRAINTS = [
+      { id: 'repro', label: '先复现再修复（repro first）', text: 'repro first, then fix and verify.', defaultOn: true },
+      { id: 'readonly', label: '只读先别改代码（don\'t change code yet）', text: 'don\'t change any code yet.', defaultOn: false },
+      { id: 'zerobehavior', label: '严禁改变外部行为（zero behavior change）', text: 'zero behavior change; record current output first and prove equivalence after.', defaultOn: false },
+      { id: 'worktree', label: '独立工作树隔离（fresh worktree）', text: 'work in a fresh worktree off main.', defaultOn: false },
+      { id: 'trail', label: '保留 TSV 决策日志（decision log）', text: 'keep a decision log i can audit afterward.', defaultOn: false },
+      { id: 'overnight', label: '离席过夜自主循环（going to bed + /loop）', text: 'i\'m going to bed, don\'t ask me before committing, /loop until done, and if truly stuck after a few hours stop and write up why.', defaultOn: false }
+    ];
+
+    const CLINIC_ROWS = [
+      {
+        symptom: '聊了几轮之后 poteto-mode 纪律突然失效了',
+        cause: '开头选技能时直接按了普通 Enter，它只挂载到了第一条消息上，随上下文推进逐渐淡出。',
+        fix: '在 Cursor 斜杠菜单选中后按 Option+Enter（Mac）或 Alt+Enter（Win）开启常驻 Custom Mode；或每次开启新任务时重新带上 /poteto-mode。'
+      },
+      {
+        symptom: '顺口问了个新问题，却被当成上个任务的下一步执行了',
+        cause: '常驻模式下 Agent 默认当前输入仍在延续上一份 Todo 剧本。',
+        fix: '在句首明确写上 new task（触发重新匹配新剧本），或说明本轮只是随口问答无需启用模式。'
+      },
+      {
+        symptom: '刚跑完 /setup-pstack 换了模型，当前对话却没生效',
+        cause: 'pstack-models 规则文件仅在新建会话初始化时加载。',
+        fix: '新开一个聊天窗口即可生效。若想省 Token，可将非核心角色设为 auto 或 inherit-parent，并缩短评审团模型列表长度。'
+      },
+      {
+        symptom: '描述了需求但某个细分 Skill 并没有自动触发',
+        cause: '全库 36 个技能中只有 /setup-pstack 允许从自然语言自动加载，其余 35 个均设有 disable-model-invocation: true。',
+        fix: '日常统一以 /poteto-mode 开头由剧本按需拉起子技能；若要用 sharpen / reframe / in-your-own-words / poteto-help，必须显式敲对应斜杠命令。'
+      },
+      {
+        symptom: '多路并行子代理互相覆盖了彼此改了一半的文件',
+        cause: '多个本地代理共用了同一个 Git 工作树（违背 separate-before-serializing-shared-state）。',
+        fix: '明确要求每个候选/子代理使用各自独立的 git worktree，或作为拥有独立虚拟机的云端代理（cloud agents）运行。'
+      },
+      {
+        symptom: '挂了一整夜 /loop，早上看跑了很多轮却啥也没真正收尾',
+        cause: '给了模糊目标（如「继续优化质量」）或纯时间长度，没有提供每轮可自动跑出 Pass/Fail 的退出谓词。',
+        fix: '先确保项目有可脚本化自证的 verify-* 技能，再把完成条件写成明确布尔检查（如「全部 14 个 fixture 通过且像素差为 0」）。'
+      },
+      {
+        symptom: 'Agent 看到编译和 Typecheck 绿了就宣布大功告成',
+        cause: '把代理指标（能编译）当成了真实产物交付（违背 prove-it-works）。',
+        fix: '直接发一行纠偏：apply prove it works. show me the real command output and stored records, not the build log.'
+      },
+      {
+        symptom: '提示词里手写了「先 /architect 再 /arena 再 /interrogate」效果反而变差',
+        cause: '手工编排技能列表会打乱或丢掉内置剧本原本精密设计的吞吐检查点、前置复现与收口工序。',
+        fix: '只写「目标 + 验收判据 + 硬约束」，把步骤编排权交还给 /poteto-mode 匹配的内置剧本；仅在想覆盖某步默认行为时点名单个技能。'
+      }
+    ];
+
+    const CATEGORY_META = [
+      { id: 'all', label: '全部场景' },
+      { id: 'setup', label: '引导配置' },
+      { id: 'prompt', label: '提问同步' },
+      { id: 'understand', label: '代码理解' },
+      { id: 'build', label: '架构编码' },
+      { id: 'verify', label: '审查验证' },
+      { id: 'refine', label: '工程沉淀' }
+    ];
+
+    const PLAYBOOK_GROUPS = [
+      { id: 'all', label: '全部剧本' },
+      { id: 'diag', label: '诊断、性能与取证' },
+      { id: 'build', label: '特性、重构与视觉' },
+      { id: 'ship', label: 'PR 托管、自动交付与栈' },
+      { id: 'meta', label: '会话衔接、评测与元能力' }
+    ];
+
+    const PRINCIPLE_GROUPS = [
+      { id: 'all', label: '全部原则' },
+      { id: 'core', label: '核心思维 core' },
+      { id: 'architecture', label: '系统架构 architecture' },
+      { id: 'verification', label: '实证验证 verification' },
+      { id: 'delegation', label: '并发委派 delegation' },
+      { id: 'meta', label: '元规则 meta' }
+    ];
+
+    const playbooksBySkill = {};
+    const playbooksByPrinciple = {};
+    for (let i = 0; i < PLAYBOOKS.length; i++) {
+      const pb = PLAYBOOKS[i];
+      for (let j = 0; j < pb.links.length; j++) {
+        const ln = pb.links[j];
+        if (ln.kind === 'skill') {
+          if (!playbooksBySkill[ln.id]) playbooksBySkill[ln.id] = [];
+          playbooksBySkill[ln.id].push(pb.id);
+        } else if (ln.kind === 'principle') {
+          if (!playbooksByPrinciple[ln.id]) playbooksByPrinciple[ln.id] = [];
+          playbooksByPrinciple[ln.id].push(pb.id);
+        }
+      }
+    }
+
+    const state = {
+      harness: 'cursor',
+      budget: 'large',
+      teachStage: 0,
+      playbookFilter: 'all',
+      playbookQuery: '',
+      selectedPlaybookId: 'bug fix',
+      runnerUpPlaybookId: '',
+      skillCategory: 'all',
+      skillSearch: '',
+      triggerFilter: 'all',
+      selectedSkillId: 'poteto-mode',
+      principleFilter: 'all',
+      highlightedPrincipleSlug: '',
+      craftConstraints: { repro: true }
+    };
+
+    function formatCmd(cmdSlug) {
+      return state.harness === 'claude' ? `/pstack:${cmdSlug}` : `/${cmdSlug}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderLinkChip(ln) {
+      if (ln.kind === 'skill') {
+        return `<button type="button" class="link-chip" onclick="event.stopPropagation(); jumpToEntity('skill', '${escapeHtml(ln.id)}')">Skill: ${escapeHtml(formatCmd(ln.id))}</button>`;
+      }
+      if (ln.kind === 'principle') {
+        return `<button type="button" class="link-chip is-principle" onclick="event.stopPropagation(); jumpToEntity('principle', '${escapeHtml(ln.id)}')">原则: ${escapeHtml(ln.id)}</button>`;
+      }
+      if (ln.kind === 'playbook') {
+        return `<button type="button" class="link-chip is-playbook" onclick="event.stopPropagation(); jumpToEntity('playbook', '${escapeHtml(ln.id)}')">剧本: ${escapeHtml(ln.id)}</button>`;
+      }
+      return `<span class="mini-code">${escapeHtml(ln.label || ln.id)}</span>`;
+    }
+
+    function jumpToEntity(kind, id) {
+      if (kind === 'skill') {
+        state.skillCategory = 'all';
+        state.skillSearch = '';
+        state.triggerFilter = 'all';
+        state.selectedSkillId = id;
+        const input = document.getElementById('skill-search-input');
+        if (input) input.value = '';
+        const clearBtn = document.getElementById('skill-search-clear');
+        if (clearBtn) clearBtn.hidden = true;
+        renderSkillCategoryTabs();
+        renderTriggerModeFilters();
+        renderSkills();
+        renderSkillInspector();
+        const el = document.getElementById('skill-inspector');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (kind === 'playbook') {
+        state.playbookFilter = 'all';
+        state.selectedPlaybookId = id;
+        state.runnerUpPlaybookId = '';
+        renderPlaybookFilterBar();
+        renderPlaybookMatcherResult();
+        renderPlaybooks();
+        const el = document.getElementById('playbook-matcher-result');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (kind === 'principle') {
+        state.principleFilter = 'all';
+        state.highlightedPrincipleSlug = id;
+        renderPrincipleFilterBar();
+        renderPrinciples();
+        const card = document.getElementById(`principle-card-${id}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function setHarness(mode) {
+      state.harness = mode;
+      const cursorBtn = document.getElementById('btn-harness-cursor');
+      const claudeBtn = document.getElementById('btn-harness-claude');
+      if (cursorBtn) cursorBtn.setAttribute('aria-pressed', String(mode === 'cursor'));
+      if (claudeBtn) claudeBtn.setAttribute('aria-pressed', String(mode === 'claude'));
+
+      const summaryEl = document.getElementById('harness-summary-text');
+      if (summaryEl) {
+        if (mode === 'claude') {
+          summaryEl.innerHTML = '当前显示 <strong>Claude Code 适配器语法</strong>（统一加 <code>/pstack:</code> 前缀）。模型规则写入无 Frontmatter 的 <code>~/.claude/rules/pstack-models.md</code>，云端代理自动映射为本地 <code>isolation: "worktree"</code>。';
+        } else {
+          summaryEl.innerHTML = '当前显示 <strong>Cursor 原生指令</strong>（如 <code>/poteto-mode</code>）。在斜杠菜单按 <code>Option+Enter</code>（Mac）或 <code>Alt+Enter</code>（Win）可固定为常驻 Custom Mode，配合 <code>/loop</code> 连续自主推进。';
+        }
+      }
+
+      const potetoHeading = document.getElementById('heading-poteto-cmd');
+      if (potetoHeading) potetoHeading.textContent = formatCmd('poteto-mode');
+      const setupInline = document.getElementById('setup-cmd-inline');
+      if (setupInline) setupInline.textContent = formatCmd('setup-pstack');
+      const helpHeading = document.getElementById('heading-help-cmd');
+      if (helpHeading) helpHeading.textContent = formatCmd('poteto-help');
+
+      renderTeachStage();
+      renderPlaybookMatcherResult();
+      renderPlaybooks();
+      renderSkills();
+      renderSkillInspector();
+      renderModelRulePreview();
+      renderCloseCalls();
+      renderPromptCrafter();
+    }
+
+    function copyRawText(text, btnEl) {
+      const done = function () {
+        if (!btnEl) return;
+        const orig = btnEl.dataset.origText || btnEl.textContent;
+        btnEl.dataset.origText = orig;
+        btnEl.textContent = '已复制';
+        btnEl.classList.add('is-copied');
+        setTimeout(function () {
+          btnEl.textContent = orig;
+          btnEl.classList.remove('is-copied');
+        }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text, done);
+        });
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (callback) callback();
+    }
+
+    function copyDynamicCmd(slug, btnEl) {
+      copyRawText(formatCmd(slug), btnEl);
+    }
+
+    function setTeachStage(idx) {
+      state.teachStage = idx;
+      renderTeachStage();
+    }
+
+    function buildTeachSvg(stageIdx) {
+      const cPrimary = '#3c5a6e';
+      const cSage = '#4f6b53';
+      const cWarm = '#a8694a';
+      const cBg = '#ffffff';
+      const cHi = '#e2e9ee';
+      const cSageBg = '#e3ebe2';
+      const cWarnBg = '#f3ede4';
+      const cMuted = '#dde2df';
+
+      let svg = '<svg viewBox="0 0 706 252" role="img" aria-label="poteto-mode 渐进式运行架构图" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, Noto Sans SC, sans-serif">';
+      svg += `<rect x="14" y="20" width="210" height="62" rx="6" fill="${stageIdx === 0 ? cHi : cBg}" stroke="${cPrimary}" stroke-width="1.5"/>`;
+      svg += `<text x="26" y="44" font-size="12" font-weight="600" fill="${cPrimary}">1. 用户意图 + 可验判据</text>`;
+      svg += `<text x="26" y="64" font-size="10.8" fill="#5c6468">${escapeHtml(formatCmd('poteto-mode'))} 目标 + Check</text>`;
+
+      svg += `<line x1="224" y1="51" x2="256" y2="51" stroke="${cPrimary}" stroke-width="1.5"/>`;
+      svg += `<polygon points="256,47 264,51 256,55" fill="${cPrimary}"/>`;
+
+      svg += `<rect x="266" y="20" width="208" height="62" rx="6" fill="${stageIdx === 0 ? cHi : cBg}" stroke="${cPrimary}" stroke-width="1.5"/>`;
+      svg += `<text x="278" y="44" font-size="12" font-weight="600" fill="${cPrimary}">2. 匹配 22 剧本锁定 Todo</text>`;
+      svg += `<text x="278" y="64" font-size="11" fill="#5c6468">复述目标 · 原样展开剧本步骤</text>`;
+
+      if (stageIdx >= 1) {
+        svg += `<line x1="370" y1="82" x2="370" y2="112" stroke="${cSage}" stroke-width="1.5"/>`;
+        svg += `<polygon points="366,112 370,120 374,112" fill="${cSage}"/>`;
+        svg += `<rect x="190" y="122" width="312" height="52" rx="6" fill="${stageIdx === 1 ? cSageBg : cBg}" stroke="${cSage}" stroke-width="${stageIdx === 1 ? '2' : '1.5'}"/>`;
+        svg += `<text x="204" y="144" font-size="12" font-weight="600" fill="${cSage}">3. 隔离委派 poteto-agent (独立 Worktree)</text>`;
+        svg += `<text x="204" y="162" font-size="11" fill="#5c6468">首行必读 worker.md + 24 条内联原则 · 守卫主上下文</text>`;
+      } else {
+        svg += `<rect x="190" y="122" width="312" height="52" rx="6" fill="#f5f6f5" stroke="${cMuted}" stroke-dasharray="4 3"/>`;
+        svg += `<text x="255" y="152" font-size="11" fill="#8a9296">点击 STAGE 02 叠加子代理与原则层</text>`;
+      }
+
+      if (stageIdx >= 2) {
+        svg += `<line x1="346" y1="174" x2="346" y2="194" stroke="${cWarm}" stroke-width="1.5"/>`;
+        svg += `<rect x="14" y="196" width="488" height="42" rx="6" fill="${stageIdx === 2 ? cWarnBg : cBg}" stroke="${cWarm}" stroke-width="${stageIdx === 2 ? '2' : '1.5'}"/>`;
+        svg += `<text x="28" y="215" font-size="11.5" font-weight="600" fill="${cWarm}">4. 按步骤触发多模型专精引擎</text>`;
+        svg += `<text x="28" y="231" font-size="10.5" fill="#5c6468">architect 双草图 · arena 同题盲评嫁接 · swarm 分片单表 · interrogate 红队实证</text>`;
+      }
+
+      if (stageIdx >= 3) {
+        svg += `<line x1="474" y1="51" x2="506" y2="51" stroke="${cSage}" stroke-width="1.5"/>`;
+        svg += `<polygon points="506,47 514,51 506,55" fill="${cSage}"/>`;
+        svg += `<rect x="516" y="20" width="176" height="218" rx="6" fill="${cSageBg}" stroke="${cSage}" stroke-width="2"/>`;
+        svg += `<text x="530" y="46" font-size="12" font-weight="600" fill="${cSage}">5. 实证与交付闭环</text>`;
+        svg += `<text x="530" y="74" font-size="10.8" fill="#23272a">· 真实表面运行取证</text>`;
+        svg += `<text x="530" y="98" font-size="10.8" fill="#23272a">· 异厂商审计 TSV</text>`;
+        svg += `<text x="530" y="122" font-size="10.8" fill="#23272a">· /deslop 去冗余代码</text>`;
+        svg += `<text x="530" y="146" font-size="10.8" fill="#23272a">· comment-sicko 审注释</text>`;
+        svg += `<text x="530" y="170" font-size="10.8" fill="#23272a">· Opening a PR (&lt;40行)</text>`;
+        svg += `<text x="530" y="194" font-size="10.8" fill="#23272a">· unslop 净化最终汇报</text>`;
+        svg += `<text x="530" y="220" font-size="10.5" font-weight="600" fill="${cPrimary}">点名改变决策的原则</text>`;
+      }
+
+      svg += '</svg>';
+      return svg;
+    }
+
+    function renderTeachStage() {
+      const tabsEl = document.getElementById('teach-tabs');
+      const svgEl = document.getElementById('teach-svg-container');
+      const expEl = document.getElementById('teach-explain-container');
+      if (!tabsEl || !svgEl || !expEl) return;
+
+      tabsEl.innerHTML = TEACH_STAGES.map(function (st, i) {
+        return `<button type="button" class="teach-tab" role="tab" aria-selected="${i === state.teachStage}" onclick="setTeachStage(${i})"><span class="teach-step-num">${escapeHtml(st.step)}</span><span class="teach-step-title">${escapeHtml(st.title)}</span></button>`;
+      }).join('');
+
+      const cur = TEACH_STAGES[state.teachStage];
+      svgEl.innerHTML = buildTeachSvg(state.teachStage);
+      expEl.innerHTML = `
+        <span class="sage-pill">${escapeHtml(cur.step)} · 渐进叠加图解</span>
+        <p style="font-weight:600; color:var(--primary);">${escapeHtml(cur.added)}</p>
+        <p>${escapeHtml(cur.body)}</p>
+        <div class="link-chip-row">${cur.links.map(renderLinkChip).join('')}</div>
+      `;
+    }
+
+    function extractCjkBigrams(text) {
+      const clean = text.replace(/[^\u4e00-\u9fa5]/g, '');
+      const grams = [];
+      for (let i = 0; i < clean.length - 1; i++) {
+        grams.push(clean.slice(i, i + 2));
+      }
+      return grams;
+    }
+
+    function scorePlaybookMatch(pb, rawQuery) {
+      const q = rawQuery.toLowerCase().trim();
+      if (!q) return 0;
+      const hay = `${pb.name} ${pb.zhTitle} ${pb.desc} ${pb.phrases} ${pb.keywords} ${pb.prompt}`.toLowerCase();
+      let score = 0;
+
+      if (pb.name.toLowerCase() === q) score += 30;
+      if (q.indexOf(pb.name.toLowerCase()) !== -1) score += 14;
+
+      const kwTokens = pb.keywords.toLowerCase().split(/\s+/).filter(Boolean);
+      for (let i = 0; i < kwTokens.length; i++) {
+        const kw = kwTokens[i];
+        if (kw.length >= 2 && q.indexOf(kw) !== -1) {
+          score += kw.length >= 4 ? 7 : 4;
+        }
+      }
+
+      const qTokens = q.split(/[\s,，。；;、/]+/).filter(Boolean);
+      for (let i = 0; i < qTokens.length; i++) {
+        const tok = qTokens[i];
+        if (tok.length >= 2 && hay.indexOf(tok) !== -1) score += 5;
+      }
+
+      const bigrams = extractCjkBigrams(q);
+      const cjkHay = `${pb.zhTitle} ${pb.keywords} ${pb.desc}`;
+      for (let i = 0; i < bigrams.length; i++) {
+        if (pb.zhTitle.indexOf(bigrams[i]) !== -1) score += 4;
+        else if (cjkHay.indexOf(bigrams[i]) !== -1) score += 2;
+      }
+
+      if ((q.indexOf('don\'t merge') !== -1 || q.indexOf('不合并') !== -1 || q.indexOf('不自动合并') !== -1) && pb.id === 'autopilot-stack') score += 16;
+      if ((q.indexOf('full autopilot') !== -1 || q.indexOf('自动合入') !== -1) && q.indexOf('栈') === -1 && q.indexOf('通宵') === -1 && pb.id === 'autopilot-full') score += 10;
+      if ((q.indexOf('land the stack') !== -1 || q.indexOf('通宵') !== -1 || q.indexOf('合栈') !== -1) && pb.id === 'shipping') score += 14;
+      if ((q.indexOf('check on pr') !== -1 || q.indexOf('babysit') !== -1) && pb.id === 'babysit') score += 16;
+
+      return score;
+    }
+
+    function matchPlaybookFromInput(val) {
+      state.playbookQuery = val.trim();
+      state.runnerUpPlaybookId = '';
+      if (!state.playbookQuery) {
+        renderPlaybooks();
+        renderPlaybookMatcherResult();
+        return;
+      }
+
+      const ranked = PLAYBOOKS.map(function (pb) {
+        return { id: pb.id, score: scorePlaybookMatch(pb, state.playbookQuery) };
+      }).sort(function (a, b) { return b.score - a.score; });
+
+      if (ranked[0] && ranked[0].score > 0) {
+        state.selectedPlaybookId = ranked[0].id;
+        if (ranked[1] && ranked[1].score >= ranked[0].score * 0.55 && ranked[1].score > 2) {
+          state.runnerUpPlaybookId = ranked[1].id;
+        }
+      }
+      renderPlaybookMatcherResult();
+      renderPlaybooks();
+    }
+
+    function applyPlaybookPreset(queryText, pbId) {
+      const input = document.getElementById('playbook-query-input');
+      if (input) input.value = queryText;
+      state.playbookQuery = queryText;
+      state.selectedPlaybookId = pbId;
+      state.runnerUpPlaybookId = '';
+      state.playbookFilter = 'all';
+      renderPlaybookFilterBar();
+      renderPlaybookMatcherResult();
+      renderPlaybooks();
+    }
+
+    function clearPlaybookQuery() {
+      const input = document.getElementById('playbook-query-input');
+      if (input) input.value = '';
+      state.playbookQuery = '';
+      state.selectedPlaybookId = 'bug fix';
+      state.runnerUpPlaybookId = '';
+      renderPlaybookMatcherResult();
+      renderPlaybooks();
+    }
+
+    function selectPlaybook(pbId) {
+      state.selectedPlaybookId = pbId;
+      state.runnerUpPlaybookId = '';
+      renderPlaybookMatcherResult();
+      renderPlaybooks();
+    }
+
+    function renderPlaybookMatcherResult() {
+      let pb = PLAYBOOKS[1];
+      for (let i = 0; i < PLAYBOOKS.length; i++) {
+        if (PLAYBOOKS[i].id === state.selectedPlaybookId) { pb = PLAYBOOKS[i]; break; }
+      }
+
+      const nameEl = document.getElementById('matched-pb-name');
+      const fileEl = document.getElementById('matched-pb-file');
+      const runnerEl = document.getElementById('matched-pb-runnerup');
+      const zhEl = document.getElementById('matched-pb-zh');
+      const descEl = document.getElementById('matched-pb-desc');
+      const stepsEl = document.getElementById('matched-pb-steps');
+      const delivEl = document.getElementById('matched-pb-deliverable');
+      const skillsEl = document.getElementById('matched-pb-skills');
+      const promptEl = document.getElementById('matched-pb-prompt');
+      const tagEl = document.getElementById('matched-pb-harness-tag');
+      const phrasesEl = document.getElementById('matched-pb-phrases');
+
+      if (nameEl) nameEl.textContent = pb.name;
+      if (fileEl) {
+        fileEl.textContent = `${pb.file} ↗`;
+        fileEl.href = `https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/${pb.file}`;
+      }
+      if (runnerEl) {
+        if (state.runnerUpPlaybookId) {
+          runnerEl.innerHTML = `相近备选: <button type="button" class="link-chip is-playbook" onclick="selectPlaybook('${escapeHtml(state.runnerUpPlaybookId)}')">${escapeHtml(state.runnerUpPlaybookId)}</button>`;
+        } else {
+          runnerEl.textContent = '';
+        }
+      }
+      if (zhEl) zhEl.textContent = pb.zhTitle;
+      if (descEl) descEl.textContent = pb.desc;
+      if (stepsEl) {
+        stepsEl.innerHTML = pb.steps.map(function (st) {
+          return `<li>${escapeHtml(st)}</li>`;
+        }).join('');
+      }
+      if (delivEl) delivEl.innerHTML = `<strong>汇报与验收要求：</strong>${escapeHtml(pb.deliverable.replace(/^交付契约：/, ''))}`;
+      if (skillsEl) skillsEl.innerHTML = pb.links.map(renderLinkChip).join('');
+      if (promptEl) promptEl.textContent = `${formatCmd('poteto-mode')} ${pb.prompt}`;
+      if (tagEl) tagEl.textContent = state.harness === 'claude' ? 'Claude Code 语法' : 'Cursor 语法';
+      if (phrasesEl) phrasesEl.textContent = pb.phrases;
+    }
+
+    function copyMatchedPlaybookPrompt(btnEl) {
+      const promptEl = document.getElementById('matched-pb-prompt');
+      if (promptEl) copyRawText(promptEl.textContent, btnEl);
+    }
+
+    function filterPlaybooks(group) {
+      state.playbookFilter = group;
+      renderPlaybookFilterBar();
+      renderPlaybooks();
+    }
+
+    function renderPlaybookFilterBar() {
+      const bar = document.getElementById('playbook-filter-bar');
+      if (!bar) return;
+      const htmlParts = ['<span class="label-text">按阶段筛选剧本：</span>'];
+      for (let i = 0; i < PLAYBOOK_GROUPS.length; i++) {
+        const g = PLAYBOOK_GROUPS[i];
+        const count = g.id === 'all' ? PLAYBOOKS.length : PLAYBOOKS.filter(function (p) { return p.group === g.id; }).length;
+        htmlParts.push(`<button type="button" class="chip-btn" aria-pressed="${state.playbookFilter === g.id}" onclick="filterPlaybooks('${g.id}')">${escapeHtml(g.label)} (${count})</button>`);
+      }
+      bar.innerHTML = htmlParts.join('');
+    }
+
+    function renderPlaybooks() {
+      const grid = document.getElementById('playbook-grid');
+      if (!grid) return;
+
+      const list = PLAYBOOKS.filter(function (pb) {
+        return state.playbookFilter === 'all' || pb.group === state.playbookFilter;
+      });
+
+      grid.innerHTML = list.map(function (pb) {
+        const isHigh = pb.id === state.selectedPlaybookId ? ' is-highlighted' : '';
+        const chips = pb.links.slice(0, 4).map(function (ln) {
+          const prefix = ln.kind === 'skill' ? formatCmd(ln.id) : ln.id;
+          return `<span class="mini-code">${escapeHtml(prefix)}</span>`;
+        }).join('');
+        return `
+          <button type="button" class="playbook-card${isHigh}" onclick="selectPlaybook('${escapeHtml(pb.id)}')">
+            <div>
+              <div class="playbook-top">
+                <span class="playbook-name">${escapeHtml(pb.name)}</span>
+                <span class="playbook-group">${escapeHtml(pb.groupLabel)}</span>
+              </div>
+              <p style="margin: var(--space-xs) 0 var(--space-2xs); font-weight: 600; color: var(--on-surface); font-size: 0.9rem;">${escapeHtml(pb.zhTitle)}</p>
+              <p class="playbook-desc">${escapeHtml(pb.desc)}</p>
+            </div>
+            <div class="playbook-skills">${chips}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setSkillCategory(cat) {
+      state.skillCategory = cat;
+      renderSkillCategoryTabs();
+      renderSkills();
+    }
+
+    function setTriggerFilter(mode) {
+      state.triggerFilter = state.triggerFilter === mode ? 'all' : mode;
+      renderTriggerModeFilters();
+      renderSkills();
+    }
+
+    function renderTriggerModeFilters() {
+      const wrap = document.getElementById('trigger-mode-filters');
+      if (!wrap) return;
+      const directCount = SKILLS.filter(function (s) { return s.triggerMode === 'direct-only'; }).length;
+      const autoWordCount = SKILLS.filter(function (s) { return s.triggerMode === 'auto-word'; }).length;
+      wrap.innerHTML = `
+        <button type="button" class="chip-btn" aria-pressed="${state.triggerFilter === 'direct-only'}" onclick="setTriggerFilter('direct-only')">仅显式输入直调 (${directCount})</button>
+        <button type="button" class="chip-btn" aria-pressed="${state.triggerFilter === 'auto-word'}" onclick="setTriggerFilter('auto-word')">支持自然语言自动加载 (${autoWordCount})</button>
+      `;
+    }
+
+    function renderSkillCategoryTabs() {
+      const wrap = document.getElementById('skill-category-tabs');
+      if (!wrap) return;
+      wrap.innerHTML = CATEGORY_META.map(function (c) {
+        const count = c.id === 'all' ? SKILLS.length : SKILLS.filter(function (s) { return s.category === c.id; }).length;
+        return `<button type="button" class="cat-tab" role="tab" aria-selected="${state.skillCategory === c.id}" onclick="setSkillCategory('${c.id}')">${escapeHtml(c.label)} <span class="cat-count">${count}</span></button>`;
+      }).join('');
+    }
+
+    function onSkillSearchInput(val) {
+      state.skillSearch = val.trim();
+      const clearBtn = document.getElementById('skill-search-clear');
+      if (clearBtn) clearBtn.hidden = state.skillSearch.length === 0;
+      renderSkills();
+    }
+
+    function clearSkillSearch() {
+      const input = document.getElementById('skill-search-input');
+      if (input) input.value = '';
+      onSkillSearchInput('');
+    }
+
+    function selectSkill(skillId) {
+      state.selectedSkillId = skillId;
+      renderSkills();
+      renderSkillInspector();
+      if (window.innerWidth <= 980) {
+        const insp = document.getElementById('skill-inspector');
+        if (insp) insp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function getFilteredSkills() {
+      const q = state.skillSearch.toLowerCase();
+      return SKILLS.filter(function (sk) {
+        if (state.skillCategory !== 'all' && sk.category !== state.skillCategory) return false;
+        if (state.triggerFilter !== 'all' && sk.triggerMode !== state.triggerFilter) return false;
+        if (!q) return true;
+        const hay = `${sk.cmd} ${sk.zh} ${sk.catLabel} ${sk.trigger} ${sk.when} ${sk.detail} ${sk.relations} ${sk.examples.join(' ')}`.toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById('skill-grid');
+      const counter = document.getElementById('skill-match-counter');
+      if (!grid) return;
+
+      const filtered = getFilteredSkills();
+      if (counter) counter.textContent = `当前显示 ${filtered.length} / ${SKILLS.length} 项技能`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3 class="subhead">没有找到匹配的技能</h3>
+            <p>当前搜索关键词或筛选条件组合下没有匹配项，可以清空关键词或切回全部场景。</p>
+            <button type="button" class="btn-primary" onclick="resetAllSkillFilters()">重置全部筛选条件</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (sk) {
+        const isSel = sk.id === state.selectedSkillId ? ' is-selected' : '';
+        const formattedCmd = formatCmd(sk.cmd);
+        let badge = '<span>查看详情 →</span>';
+        if (sk.triggerMode === 'direct-only') {
+          badge = '<span class="manual-only-badge">仅显式直调</span>';
+        } else if (sk.triggerMode === 'auto-word') {
+          badge = '<span class="auto-word-badge">自然语言自动加载</span>';
+        }
+        return `
+          <div class="skill-card${isSel}" role="button" tabindex="0" onclick="selectSkill('${escapeHtml(sk.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSkill('${escapeHtml(sk.id)}');}">
+            <div>
+              <div class="skill-card-head">
+                <span class="skill-cmd">${escapeHtml(formattedCmd)}</span>
+                <span class="skill-cat-pill">${escapeHtml(sk.catLabel)}</span>
+              </div>
+              <p class="skill-title-zh" style="margin-top: var(--space-xs);">${escapeHtml(sk.zh)}</p>
+              <p class="skill-summary" style="margin-top: var(--space-xs);">${escapeHtml(sk.when)}</p>
+            </div>
+            <div class="skill-card-foot">
+              <button type="button" class="btn-secondary" onclick="event.stopPropagation(); copyDynamicCmd('${escapeHtml(sk.cmd)}', this)">复制指令</button>
+              ${badge}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetAllSkillFilters() {
+      state.skillCategory = 'all';
+      state.skillSearch = '';
+      state.triggerFilter = 'all';
+      const input = document.getElementById('skill-search-input');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('skill-search-clear');
+      if (clearBtn) clearBtn.hidden = true;
+      renderTriggerModeFilters();
+      renderSkillCategoryTabs();
+      renderSkills();
+    }
+
+    function renderSkillInspector() {
+      let sk = SKILLS[0];
+      for (let i = 0; i < SKILLS.length; i++) {
+        if (SKILLS[i].id === state.selectedSkillId) { sk = SKILLS[i]; break; }
+      }
+
+      const catEl = document.getElementById('insp-category');
+      const trigEl = document.getElementById('insp-trigger');
+      const ghEl = document.getElementById('insp-github-link');
+      const titleEl = document.getElementById('insp-title');
+      const cmdEl = document.getElementById('insp-cmd');
+      const diffEl = document.getElementById('insp-platform-diff');
+      const whenEl = document.getElementById('insp-when');
+      const detailEl = document.getElementById('insp-detail');
+      const relEl = document.getElementById('insp-relations');
+      const usedByEl = document.getElementById('insp-used-by');
+      const exContainer = document.getElementById('insp-examples');
+
+      if (catEl) catEl.textContent = sk.catLabel;
+      if (trigEl) trigEl.textContent = sk.trigger;
+      if (ghEl) ghEl.href = `https://github.com/cursor/plugins/blob/main/pstack/skills/${sk.id}/SKILL.md`;
+      if (titleEl) titleEl.textContent = sk.zh;
+      if (cmdEl) cmdEl.textContent = formatCmd(sk.cmd);
+      if (diffEl) diffEl.textContent = `Cursor: /${sk.cmd}  ·  Claude Code: /pstack:${sk.cmd}`;
+      if (whenEl) whenEl.textContent = sk.when;
+      if (detailEl) detailEl.textContent = sk.detail;
+      if (relEl) relEl.textContent = sk.relations;
+
+      if (usedByEl) {
+        const pbs = playbooksBySkill[sk.id] || [];
+        usedByEl.innerHTML = pbs.map(function (pbId) {
+          return renderLinkChip({ kind: 'playbook', id: pbId });
+        }).join('');
+      }
+
+      if (exContainer) {
+        exContainer.innerHTML = sk.examples.map(function (ex, idx) {
+          const fullCmd = ex ? `${formatCmd(sk.cmd)} ${ex}` : formatCmd(sk.cmd);
+          return `
+            <div class="example-item" style="${idx > 0 ? 'margin-top: var(--space-sm);' : ''}">
+              <p class="example-code">${escapeHtml(fullCmd)}</p>
+              <div class="example-foot">
+                <span class="label-text">${state.harness === 'claude' ? 'Claude Code 实操示例' : 'Cursor 实操示例'}</span>
+                <button type="button" class="btn-secondary" onclick="copyExampleByIndex('${escapeHtml(sk.id)}', ${idx}, this)">复制示例</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function copyInspectorCmd(btnEl) {
+      const cmdEl = document.getElementById('insp-cmd');
+      if (cmdEl) copyRawText(cmdEl.textContent, btnEl);
+    }
+
+    function copyExampleByIndex(skillId, idx, btnEl) {
+      for (let i = 0; i < SKILLS.length; i++) {
+        if (SKILLS[i].id === skillId) {
+          const ex = SKILLS[i].examples[idx] || '';
+          const text = ex ? `${formatCmd(SKILLS[i].cmd)} ${ex}` : formatCmd(SKILLS[i].cmd);
+          copyRawText(text, btnEl);
+          return;
+        }
+      }
+    }
+
+    function setBudget(b) {
+      state.budget = b;
+      const keys = ['large', 'medium', 'small'];
+      for (let i = 0; i < keys.length; i++) {
+        const btn = document.getElementById(`btn-budget-${keys[i]}`);
+        if (btn) btn.setAttribute('aria-pressed', String(b === keys[i]));
+      }
+      renderModelRulePreview();
+    }
+
+    function buildModelRuleText() {
+      const effortLabel = state.budget === 'large' ? 'xhigh' : state.budget === 'medium' ? 'high' : 'medium';
+      const lines = [];
+      if (state.harness === 'cursor') {
+        lines.push('---');
+        lines.push('description: pstack per-role model choices (overrides skill defaults)');
+        lines.push('alwaysApply: true');
+        lines.push('---');
+      }
+      lines.push('# pstack model configuration. One line per role. Delete a line to fall back to the skill default.');
+      lines.push('# `inherit-parent` or `auto` as a value: the role runs on the parent chat model.');
+      lines.push('# defaults: 3');
+      lines.push(`# budget: ${state.budget} (${effortLabel})`);
+      for (let i = 0; i < ROLES.length; i++) {
+        const r = ROLES[i];
+        const val = state.harness === 'claude' ? r.claude[state.budget] : r.cursor[state.budget];
+        lines.push(`${r.role}: ${val}`);
+      }
+      return lines.join('\n');
+    }
+
+    function renderModelRulePreview() {
+      const pre = document.getElementById('model-rule-preview');
+      const label = document.getElementById('rule-file-target-label');
+      if (label) {
+        label.textContent = state.harness === 'claude'
+          ? '目标文件：~/.claude/rules/pstack-models.md（无 YAML Frontmatter）'
+          : '目标文件：~/.cursor/rules/pstack-models.mdc（含 alwaysApply: true）';
+      }
+      if (pre) pre.textContent = buildModelRuleText();
+    }
+
+    function copyModelRulePreview(btnEl) {
+      copyRawText(buildModelRuleText(), btnEl);
+    }
+
+    function filterPrinciples(group) {
+      state.principleFilter = group;
+      state.highlightedPrincipleSlug = '';
+      renderPrincipleFilterBar();
+      renderPrinciples();
+    }
+
+    function renderPrincipleFilterBar() {
+      const bar = document.getElementById('principle-filter-bar');
+      if (!bar) return;
+      bar.innerHTML = PRINCIPLE_GROUPS.map(function (g) {
+        const count = g.id === 'all' ? PRINCIPLES.length : PRINCIPLES.filter(function (p) { return p.group === g.id; }).length;
+        return `<button type="button" class="chip-btn" aria-pressed="${state.principleFilter === g.id}" onclick="filterPrinciples('${g.id}')">${escapeHtml(g.label)} (${count})</button>`;
+      }).join('');
+    }
+
+    function renderPrinciples() {
+      const grid = document.getElementById('principles-grid');
+      const counter = document.getElementById('principle-counter');
+      if (!grid) return;
+
+      const list = PRINCIPLES.filter(function (p) {
+        return state.principleFilter === 'all' || p.group === state.principleFilter;
+      });
+      if (counter) counter.textContent = `当前显示 ${list.length} / ${PRINCIPLES.length} 条工程原则`;
+
+      grid.innerHTML = list.map(function (p, idx) {
+        const hi = p.slug === state.highlightedPrincipleSlug ? ' is-highlighted' : '';
+        const usedPbs = (playbooksByPrinciple[p.slug] || []).map(function (pbId) {
+          return renderLinkChip({ kind: 'playbook', id: pbId });
+        }).join('');
+        return `
+          <article class="principle-card${hi}" id="principle-card-${escapeHtml(p.slug)}">
+            <div style="display:flex; flex-direction:column; gap:var(--space-xs);">
+              <div class="principle-head">
+                <span class="principle-slug">${escapeHtml(p.slug)}</span>
+                <div style="display:inline-flex; align-items:center; gap:var(--space-xs);">
+                  <a class="ext-link mono" href="https://github.com/cursor/plugins/blob/main/pstack/skills/principle-${p.slug}/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md ↗</a>
+                  <span class="principle-group-badge">${escapeHtml(p.group)}</span>
+                </div>
+              </div>
+              <div class="principle-zh">${escapeHtml(p.zh)}</div>
+              <p class="principle-when">触发时机：${escapeHtml(p.when)}</p>
+              <p class="principle-rule">${escapeHtml(p.rule)}</p>
+              ${usedPbs ? `<div class="link-chip-row" style="margin-top:2px;">${usedPbs}</div>` : ''}
+            </div>
+            <div class="steer-box">
+              <span class="steer-text">${escapeHtml(p.steerPrompt)}</span>
+              <div class="steer-foot">
+                <span class="label-text">一行点名纠偏</span>
+                <button type="button" class="btn-secondary" onclick="copySteerByIndex('${escapeHtml(p.slug)}', this)">复制纠偏</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function copySteerByIndex(slug, btnEl) {
+      for (let i = 0; i < PRINCIPLES.length; i++) {
+        if (PRINCIPLES[i].slug === slug) {
+          copyRawText(PRINCIPLES[i].steerPrompt, btnEl);
+          return;
+        }
+      }
+    }
+
+    function renderCloseCalls() {
+      const grid = document.getElementById('close-calls-grid');
+      if (!grid) return;
+      grid.innerHTML = CLOSE_CALLS.map(function (cc) {
+        const dynamicTitle = cc.title.replace(/\/([a-z0-9-]+)/g, function (_, slug) {
+          return formatCmd(slug);
+        });
+        return `
+          <article class="close-call-card">
+            <span class="playbook-name" style="color:var(--primary);">${escapeHtml(dynamicTitle)}</span>
+            <p class="playbook-desc">${escapeHtml(cc.summary)}</p>
+            <div class="link-chip-row" style="margin-top:4px;">${cc.links.map(renderLinkChip).join('')}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleCraftConstraint(id) {
+      state.craftConstraints[id] = !state.craftConstraints[id];
+      renderCraftConstraintButtons();
+      renderPromptCrafter();
+    }
+
+    function renderCraftConstraintButtons() {
+      const wrap = document.getElementById('craft-constraints');
+      if (!wrap) return;
+      wrap.innerHTML = CRAFT_CONSTRAINTS.map(function (c) {
+        const on = Boolean(state.craftConstraints[c.id]);
+        return `<button type="button" class="chip-btn" aria-pressed="${on}" onclick="toggleCraftConstraint('${c.id}')">${escapeHtml(c.label)}</button>`;
+      }).join('');
+    }
+
+    function buildCraftedPromptText() {
+      const entryEl = document.getElementById('craft-entry');
+      const goalEl = document.getElementById('craft-goal');
+      const checkEl = document.getElementById('craft-check');
+      const entry = entryEl ? entryEl.value : 'poteto-mode';
+      const goal = goalEl && goalEl.value.trim() ? goalEl.value.trim() : '请填写你的具体目标或观测症状';
+      const check = checkEl && checkEl.value.trim() ? checkEl.value.trim() : '';
+
+      const parts = [`${formatCmd(entry)} ${goal}。`];
+      if (check) parts.push(`完成标准与证明：${check}。`);
+      for (let i = 0; i < CRAFT_CONSTRAINTS.length; i++) {
+        const c = CRAFT_CONSTRAINTS[i];
+        if (state.craftConstraints[c.id]) parts.push(c.text);
+      }
+      return parts.join(' ');
+    }
+
+    function renderPromptCrafter() {
+      const out = document.getElementById('craft-output');
+      const lbl = document.getElementById('craft-harness-label');
+      if (out) out.textContent = buildCraftedPromptText();
+      if (lbl) lbl.textContent = state.harness === 'claude' ? 'Claude Code 语法 · 无多余技能堆砌' : 'Cursor 语法 · 无多余技能堆砌';
+    }
+
+    function copyCraftedPrompt(btnEl) {
+      copyRawText(buildCraftedPromptText(), btnEl);
+    }
+
+    function renderClinicTable() {
+      const tbody = document.getElementById('clinic-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = CLINIC_ROWS.map(function (r) {
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.symptom)}</strong></td>
+            <td>${escapeHtml(r.cause)}</td>
+            <td>${escapeHtml(r.fix)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          const searchInput = document.getElementById('skill-search-input');
+          if (searchInput) {
+            e.preventDefault();
+            searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            searchInput.focus();
+          }
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const kpiPb = document.getElementById('kpi-playbooks');
+      const kpiSk = document.getElementById('kpi-skills');
+      const kpiPr = document.getElementById('kpi-principles');
+      if (kpiPb) kpiPb.textContent = String(PLAYBOOKS.length);
+      if (kpiSk) kpiSk.textContent = String(SKILLS.length);
+      if (kpiPr) kpiPr.textContent = String(PRINCIPLES.length);
+
+      renderPlaybookFilterBar();
+      renderTriggerModeFilters();
+      renderSkillCategoryTabs();
+      renderPrincipleFilterBar();
+      renderCraftConstraintButtons();
+      renderClinicTable();
+      renderPrinciples();
+      setHarness('cursor');
+    });
+  </script>
+</body>
+</html>

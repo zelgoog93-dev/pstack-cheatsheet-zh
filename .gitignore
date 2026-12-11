@@ -1,0 +1,19 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor directories and swap files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local preview or temp artifacts
+__pycache__/
+*.py[cod]
+node_modules/
+*.log
+.env
+.env.*
